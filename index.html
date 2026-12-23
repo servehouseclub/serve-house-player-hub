@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png?v=8" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=14">
   <title>Serve House Player Hub</title>
 </head>
 <body>
@@ -63,6 +63,7 @@
       <section class="page" id="page-admin">
         <div class="page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Session manager<span class="accent">.</span></h1><p>Input rekap akhir per pemain. Data baru akan tersimpan sebagai published session.</p></div>
         <section class="panel admin-panel">
+          <input id="adminEditingSessionId" type="hidden" value="">
           <div class="admin-form-grid">
             <label>Nama sesi<input id="adminSessionTitle" placeholder="Contoh: Morning Rally @ Terre Arena" autocomplete="off"><small class="admin-hint">Format: <b>YYYYMMDD Nama Sesi @Venue</b><br>Contoh: 20261223 Morning Rally @Terre Arena</small></label>
             <div class="admin-date-time"><label>Tanggal<input id="adminSessionDate" type="date" inputmode="none" aria-label="Pilih tanggal"></label><label>Jam mulai<input id="adminSessionTime" type="time" inputmode="none" aria-label="Pilih jam"></label></div>
@@ -76,6 +77,14 @@
           <div id="adminPlayerRows" class="admin-player-rows"><p class="admin-empty">Belum ada pemain ditambahkan.</p></div>
           <div class="admin-save-row"><p class="admin-hint">G harus sama dengan W + L + T. Kolom statistik yang dikosongkan akan disimpan sebagai 0.</p><button class="primary-btn" id="adminSaveSession" type="button">Save & publish session ↗</button></div>
           <p id="adminMessage" class="auth-error"></p>
+        </section>
+        <section class="panel admin-panel admin-management-panel">
+          <div class="panel-heading"><div><p class="eyebrow">SESSION CONTROL</p><h3>Edit atau hapus sesi published</h3><p class="muted">Mengedit sesi akan mengganti rekapnya. Menghapus sesi akan menghapus seluruh rekap terkait.</p></div><button class="secondary-btn" id="adminRefreshManagement" type="button">Refresh</button></div>
+          <div id="adminSessionManageList" class="admin-manage-list"></div>
+        </section>
+        <section class="panel admin-panel admin-management-panel">
+          <div class="panel-heading"><div><p class="eyebrow">PLAYER CONTROL</p><h3>Kelola profil & klaim akun</h3><p class="muted">Ubah nama, hubungkan email Google yang benar, atau lepas klaim yang salah. Profil yang punya riwayat tidak dihapus permanen; gunakan nonaktifkan.</p></div></div>
+          <div id="adminPlayerManageList" class="admin-manage-list"></div>
         </section>
       </section>
       <section class="page" id="page-profile">
@@ -119,6 +128,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=3"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

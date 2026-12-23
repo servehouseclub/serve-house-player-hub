@@ -1,5 +1,5 @@
 let db = {players:[], sessions:[]}, currentPage = "home", selectedPlayer = null, deferredPrompt = null;
-let supabaseClient = null, authUser = null, linkedPlayerId = null, authReady = false;
+let supabaseClient = null, authUser = null, linkedPlayerId = null, authReady = false, adminPlayerCatalog = [];
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function initials(n) { return String(n||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase(); }
@@ -87,14 +87,16 @@ function renderProfileCard(p,target,eyebrow) {
 }
 
 async function loadSupabaseData(){
-  const [standingRes, sessionsRes, participantsRes, sessionStandingRes] = await Promise.all([
+  const [standingRes, sessionsRes, participantsRes, sessionStandingRes, playersCatalogRes] = await Promise.all([
     supabaseClient.from("sh_all_time_standings").select("player_id,full_name,display_name,sessions_attended,sessions_won,total_matches,total_match_wins,total_match_losses,total_match_ties,all_time_points,rank"),
     supabaseClient.from("sh_sessions").select("id,session_title,session_date,venue,status").eq("status","published").order("session_date",{ascending:false}),
     supabaseClient.from("sh_session_participants").select("session_id,player_id"),
-    supabaseClient.from("sh_session_standings").select("session_id,player_id,games,wins,losses,ties,point_diff,bonus_points,session_points")
+    supabaseClient.from("sh_session_standings").select("session_id,player_id,games,wins,losses,ties,point_diff,bonus_points,session_points"),
+    supabaseClient.from("players").select("id,full_name,display_name,is_active")
   ]);
-  const errors=[standingRes,sessionsRes,participantsRes,sessionStandingRes].filter(r=>r.error);
+  const errors=[standingRes,sessionsRes,participantsRes,sessionStandingRes,playersCatalogRes].filter(r=>r.error);
   if(errors.length) throw new Error(errors.map(r=>r.error.message).join(" | "));
+  adminPlayerCatalog=(playersCatalogRes.data||[]).map(p=>({id:p.id,name:p.display_name||p.full_name,fullName:p.full_name,isActive:p.is_active}));
   const alltime=new Map(standingRes.data.map(x=>[x.player_id,x]));
   const sessionById=new Map(sessionsRes.data.map(x=>[x.id,x]));
   const statsByPlayer=new Map();
@@ -115,7 +117,7 @@ async function loadSupabaseData(){
   db.sessions=sessionsRes.data.map(sess=>{
     const standing=(standingsBySession.get(sess.id)||[]).sort((a,b)=>b[6]-a[6]||a[0].localeCompare(b[0]));
     const top=standing.length?standing[0][6]:null;
-    return {id:sess.id,name:sess.session_title,date:sess.session_date,venue:sess.venue||"Venue TBA",time:new Date(sess.session_date).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}),players:attendanceBySession.get(sess.id)||0,matches:null,leaders:top===null?[]:standing.filter(r=>r[6]===top).map(r=>r[0]),standing};
+    return {id:sess.id,name:sess.session_title,date:sess.session_date,venue:sess.venue||"Venue TBA",time:new Date(sess.session_date).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"}),players:attendanceBySession.get(sess.id)||0,matches:null,leaders:top===null?[]:standing.filter(r=>r[6]===top).map(r=>r[0]),standing,rows:sessionStandingRes.data.filter(r=>r.session_id===sess.id).map(r=>({player_id:r.player_id,games:r.games,wins:r.wins,losses:r.losses,ties:r.ties,point_diff:r.point_diff,bonus_points:r.bonus_points,session_points:r.session_points}))};
   });
   render();
 }
@@ -171,7 +173,7 @@ async function checkAdmin(){
   const {data,error}=await supabaseClient.from("admin_users").select("user_id").eq("user_id",authUser.id).maybeSingle();
   isAdminUser=!error&&!!data;
   const b=document.querySelector("#adminNavBtn"); if(b)b.hidden=!isAdminUser;
-  if(isAdminUser)renderAdminPlayerRows();
+  if(isAdminUser){renderAdminPlayerRows();renderAdminManagement();renderAdminPlayers();}
 }
 function renderAdminPlayerRows(){
  const select=document.querySelector('#adminPlayerSelect'); if(!select)return;
@@ -211,15 +213,53 @@ async function adminSaveSession(){
  if(!rows.length){msg.textContent='Tambahkan minimal satu pemain yang hadir.';return;}
  for(const r of rows){if(!Number.isInteger(r.games)||!Number.isInteger(r.wins)||!Number.isInteger(r.losses)||!Number.isInteger(r.ties)||r.games!==r.wins+r.losses+r.ties){msg.textContent='Validasi gagal: G harus sama dengan W + L + T. Pastikan semua angka berupa bilangan bulat.';return;}}
  const localDate=new Date(`${date}T${time}:00`);if(Number.isNaN(localDate.getTime())){msg.textContent='Tanggal atau jam tidak valid.';return;}
- const payload={session_title:title,session_date:localDate.toISOString(),venue,source_sheet:makeSessionSourceKey(title,date,time),rows};
+ const payload={session_id:document.querySelector("#adminEditingSessionId").value||null,session_title:title,session_date:localDate.toISOString(),venue,source_sheet:makeSessionSourceKey(title,date,time),rows};
  btn.disabled=true;msg.textContent='Menyimpan sesi...';
  const {error}=await supabaseClient.rpc('sh_admin_save_session_summary',{p_payload:payload});
  btn.disabled=false;
  if(error){msg.textContent=error.message;return;}
- msg.textContent='Sesi berhasil disimpan dan dipublikasikan.';toast('Session published.');
- document.querySelector('#adminSessionTitle').value='';document.querySelector('#adminSessionDate').value='';document.querySelector('#adminSessionTime').value='';document.querySelector('#adminVenue').value='';document.querySelector('#adminPlayerRows').innerHTML='<p class="admin-empty">Belum ada pemain ditambahkan.</p>';renderAdminPlayerRows();
- await loadSupabaseData();
+ msg.textContent=payload.session_id?'Perubahan sesi berhasil disimpan.':'Sesi berhasil disimpan dan dipublikasikan.';toast(payload.session_id?'Session updated.':'Session published.');
+ document.querySelector('#adminSessionTitle').value='';document.querySelector('#adminSessionDate').value='';document.querySelector('#adminSessionTime').value='';document.querySelector('#adminVenue').value='';document.querySelector('#adminEditingSessionId').value='';document.querySelector('#adminSaveSession').textContent='Save & publish session ↗';document.querySelector('#adminPlayerRows').innerHTML='<p class="admin-empty">Belum ada pemain ditambahkan.</p>';renderAdminPlayerRows();
+ await loadSupabaseData();renderAdminManagement();
 }
+function renderAdminManagement(){
+ const host=document.querySelector('#adminSessionManageList'); if(!host)return;
+ host.innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<article class="admin-manage-row"><div><b>${esc(s.name)}</b><small>${fmtDate(s.date)} · ${esc(s.venue)} · ${s.players} pemain</small></div><div class="admin-manage-actions"><button type="button" class="secondary-btn" data-edit-session="${s.id}">Edit</button><button type="button" class="admin-danger-btn" data-delete-session="${s.id}">Hapus</button></div></article>`).join('')||'<p class="admin-empty">Belum ada sesi published.</p>';
+ host.querySelectorAll('[data-edit-session]').forEach(b=>b.onclick=()=>adminEditSession(b.dataset.editSession));
+ host.querySelectorAll('[data-delete-session]').forEach(b=>b.onclick=()=>adminDeleteSession(b.dataset.deleteSession));
+}
+function adminEditSession(id){
+ const s=db.sessions.find(x=>x.id===id);if(!s)return;
+ document.querySelector('#adminEditingSessionId').value=s.id;
+ document.querySelector('#adminSessionTitle').value=s.name;
+ const dt=new Date(s.date);const pad=n=>String(n).padStart(2,'0');
+ const local=new Date(dt.getTime()-dt.getTimezoneOffset()*60000);
+ document.querySelector('#adminSessionDate').value=`${local.getFullYear()}-${pad(local.getMonth()+1)}-${pad(local.getDate())}`;
+ document.querySelector('#adminSessionTime').value=`${pad(local.getHours())}:${pad(local.getMinutes())}`;
+ document.querySelector('#adminVenue').value=s.venue;
+ document.querySelector('#adminPlayerRows').innerHTML='<p class="admin-empty">Memuat rekap...</p>';
+ for(const r of (s.rows||[])){const pl=adminPlayerCatalog.find(x=>x.id===r.player_id)||db.players.find(x=>x.id===r.player_id);if(!pl)continue;adminAppendPlayer(pl);const el=document.querySelector(`.admin-player-row[data-admin-player="${CSS.escape(pl.id)}"]`);for(const [key,val] of Object.entries({games:r.games,wins:r.wins,losses:r.losses,ties:r.ties,point_diff:r.point_diff,bonus_points:r.bonus_points,session_points:r.session_points})){const input=el.querySelector(`[data-field="${key}"]`);if(input)input.value=val??0;}}
+ document.querySelector('#adminSaveSession').textContent='Save changes ↗';document.querySelector('#adminMessage').textContent='Mode edit: perubahan akan mengganti rekap sesi ini.';go('admin');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function adminDeleteSession(id){
+ const s=db.sessions.find(x=>x.id===id);if(!s||!confirm(`Hapus sesi “${s.name}” beserta seluruh rekap pemainnya? Tindakan ini tidak bisa dibatalkan.`))return;
+ const {error}=await supabaseClient.rpc('sh_admin_delete_session',{p_session_id:id});
+ if(error){toast('Gagal menghapus sesi: '+error.message);return;}
+ toast('Sesi dan rekapnya berhasil dihapus.');await loadSupabaseData();renderAdminManagement();
+}
+async function renderAdminPlayers(){
+ const host=document.querySelector('#adminPlayerManageList');if(!host)return;host.innerHTML='<p class="admin-empty">Memuat data pemain...</p>';
+ const {data,error}=await supabaseClient.rpc('sh_admin_list_players');
+ if(error){host.innerHTML=`<p class="auth-error">${esc(error.message)}</p>`;return;}
+ host.innerHTML=(data||[]).map(p=>`<article class="admin-player-manage-row" data-admin-manage-player="${p.player_id}"><div class="admin-player-edit-grid"><label>Nama pemain<input class="manage-player-name" value="${esc(p.full_name||'')}" /></label><label>Email akun Google<input class="manage-player-email" type="email" value="${esc(p.linked_email||'')}" placeholder="Kosongkan untuk melepas klaim" /></label><span class="admin-claim-state">${p.linked_email?'Terhubung':'Belum diklaim'} · ${p.is_active?'Aktif':'Nonaktif'}</span></div><div class="admin-manage-actions"><button class="secondary-btn" type="button" data-save-player="${p.player_id}">Simpan</button><button class="admin-danger-btn" type="button" data-unclaim-player="${p.player_id}">Lepas klaim</button><button class="admin-danger-btn" type="button" data-toggle-player="${p.player_id}" data-active="${p.is_active}">${p.is_active?'Nonaktifkan':'Aktifkan'}</button></div></article>`).join('')||'<p class="admin-empty">Belum ada profil pemain.</p>';
+ host.querySelectorAll('[data-save-player]').forEach(b=>b.onclick=()=>adminUpdatePlayer(b.dataset.savePlayer));
+ host.querySelectorAll('[data-unclaim-player]').forEach(b=>b.onclick=()=>adminSetPlayerEmail(b.dataset.unclaimPlayer,''));
+ host.querySelectorAll('[data-toggle-player]').forEach(b=>b.onclick=()=>adminTogglePlayer(b.dataset.togglePlayer,b.dataset.active==='true'));
+}
+async function adminUpdatePlayer(id){const row=document.querySelector(`[data-admin-manage-player="${CSS.escape(id)}"]`);const name=row.querySelector('.manage-player-name').value.trim(),email=row.querySelector('.manage-player-email').value.trim();if(!name){toast('Nama pemain wajib diisi.');return;}const {error}=await supabaseClient.rpc('sh_admin_update_player',{p_player_id:id,p_full_name:name,p_email:email||null});if(error){toast('Gagal menyimpan: '+error.message);return;}toast('Profil dan hubungan akun berhasil diperbarui.');await loadSupabaseData();await renderAdminPlayers();}
+async function adminSetPlayerEmail(id,email){if(!confirm('Lepas hubungan akun Google dari profil ini? Profil tetap ada dan riwayat tidak dihapus.'))return;const row=document.querySelector(`[data-admin-manage-player="${CSS.escape(id)}"]`);const name=row.querySelector('.manage-player-name').value.trim();const {error}=await supabaseClient.rpc('sh_admin_update_player',{p_player_id:id,p_full_name:name,p_email:email||null});if(error){toast('Gagal melepas klaim: '+error.message);return;}toast('Klaim berhasil dilepas.');await renderAdminPlayers();}
+async function adminTogglePlayer(id,isActive){if(!confirm(isActive?'Nonaktifkan profil ini? Riwayat sesi tetap disimpan.':'Aktifkan kembali profil ini?'))return;const {error}=await supabaseClient.rpc('sh_admin_set_player_active',{p_player_id:id,p_is_active:!isActive});if(error){toast('Gagal mengubah status: '+error.message);return;}toast('Status profil diperbarui.');await loadSupabaseData();await renderAdminPlayers();}
+
 async function initAuthentication(){
   if(!supabaseConfigured()){
     document.querySelector("#accountBtn").textContent="Login setup needed";
@@ -234,13 +274,14 @@ async function initAuthentication(){
   const {data:{session}}=await supabaseClient.auth.getSession(); await applySession(session);
   supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0);});
   document.querySelector("#accountBtn").addEventListener("click",()=>authUser?signOut():openAuth());
-  document.querySelector("#adminNavBtn").addEventListener("click",()=>{if(isAdminUser)go("admin");});
+  document.querySelector("#adminNavBtn").addEventListener("click",()=>{if(isAdminUser){renderAdminManagement();renderAdminPlayers();go("admin");}});
   document.querySelector("#adminAddSelectedPlayer").addEventListener("click",()=>{const id=document.querySelector('#adminPlayerSelect').value;const player=db.players.find(p=>p.id===id);if(player)adminAppendPlayer(player);});
   document.querySelector("#adminCreatePlayer").addEventListener("click",adminCreatePlayer);
   document.querySelector("#adminNewPlayerName").addEventListener("keydown",e=>{if(e.key==='Enter'){e.preventDefault();adminCreatePlayer();}});
   document.querySelector("#adminPlayerRows").addEventListener("click",e=>{const b=e.target.closest('.admin-remove-player');if(b){b.closest('.admin-player-row').remove();renderAdminPlayerRows();}});
   ['adminSessionDate','adminSessionTime'].forEach(id=>{const el=document.querySelector('#'+id);el.addEventListener('keydown',e=>e.preventDefault());el.addEventListener('paste',e=>e.preventDefault());});
   document.querySelector("#adminSaveSession").addEventListener("click",adminSaveSession);
+  document.querySelector("#adminRefreshManagement").addEventListener("click",async()=>{await loadSupabaseData();renderAdminManagement();await renderAdminPlayers();});
   document.querySelector("#googleSignIn").addEventListener("click",async()=>{
     document.querySelector("#authError").textContent="";
     const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
