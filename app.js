@@ -3,6 +3,7 @@ let supabaseClient = null, authUser = null, linkedPlayerId = null, authReady = f
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function initials(n) { return String(n||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase(); }
+function avatarMarkup(player, extraClass="") { const url=player?.avatarUrl||player?.avatar_url; return url ? `<span class="avatar ${extraClass}"><img src="${esc(url)}" alt="Foto ${esc(player.name||"pemain")}" loading="lazy"></span>` : `<span class="avatar ${extraClass}">${initials(player?.name)}</span>`; }
 function total(p) { return (p.wins||0)+(p.losses||0)+(p.draws||0); }
 function rate(p) { return total(p) ? (p.wins/total(p)*100).toFixed(1) : "0.0"; }
 function communityPoints(p) { return Number(p.allTimePoints ?? p.all_time_points ?? 0); }
@@ -42,7 +43,7 @@ function renderHome() {
   ];
   document.querySelector("#communityStats").innerHTML=stats.map(x=>`<div class="home-stat-card"><span>${x[0]}</span><strong>${esc(x[1])}</strong><small>${esc(x[2])}</small></div>`).join("");
   document.querySelector("#homeSessionCount").textContent=`${db.sessions.length} published sessions · ${db.players.length} registered players`;
-  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map(p=>`<div class="home-rank-row ${playerRank(p)===1?"rank-gold":playerRank(p)===2?"rank-silver":playerRank(p)===3?"rank-bronze":""}"><span class="home-rank-num">${String(playerRank(p)).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b></div><span class="home-mini-stat">${p.sessions||0}</span><span class="home-mini-stat">${p.games||0}</span><span class="home-mini-stat">${p.wins||0}</span><span class="home-mini-stat">${p.losses||0}</span><span class="home-mini-stat">${p.draws||0}</span><span class="home-mini-stat">${rate(p)}%</span><strong class="home-rank-score">${communityPoints(p)} <small>PTS</small></strong></div>`).join("")||'<p class="footer-note">Belum ada data leaderboard.</p>';
+  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map(p=>`<div class="home-rank-row ${playerRank(p)===1?"rank-gold":playerRank(p)===2?"rank-silver":playerRank(p)===3?"rank-bronze":""}"><span class="home-rank-num">${String(playerRank(p)).padStart(2,"0")}</span>${avatarMarkup(p)}<div class="person-meta"><b>${esc(p.name)}</b></div><span class="home-mini-stat">${p.sessions||0}</span><span class="home-mini-stat">${p.games||0}</span><span class="home-mini-stat">${p.wins||0}</span><span class="home-mini-stat">${p.losses||0}</span><span class="home-mini-stat">${p.draws||0}</span><span class="home-mini-stat">${rate(p)}%</span><strong class="home-rank-score">${communityPoints(p)} <small>PTS</small></strong></div>`).join("")||'<p class="footer-note">Belum ada data leaderboard.</p>';
   document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<button class="home-session-card" type="button" data-session="${s.id}"><span class="home-session-date">${fmtDate(s.date)}</span><b>${esc(s.name)}</b><small>♙ ${s.players||0} pemain · ${esc(s.venue||"Venue TBA")}</small></button>`).join("")||'<p class="footer-note">Belum ada sesi tercatat.</p>';
   document.querySelectorAll('.home-session-card[data-session]').forEach(b=>b.addEventListener('click',()=>showSession(b.dataset.session)));
 }
@@ -54,7 +55,7 @@ function renderPlayers() {
   const totals=db.players.reduce((a,p)=>({games:a.games+(p.games||0),wins:a.wins+(p.wins||0),losses:a.losses+(p.losses||0),draws:a.draws+(p.draws||0)}),{games:0,wins:0,losses:0,draws:0});
   const decided=totals.wins+totals.losses+totals.draws;
   const overallRate=decided?(totals.wins/decided*100).toFixed(1):"0.0";
-  document.querySelector("#playerGrid").innerHTML=arr.length?`<section class="panel standing-panel"><div class="standing-caption"><div><p class="eyebrow">SERVE HOUSE RANKING</p><h3>All-Time Standing</h3><p class="standing-subtitle">+10 points per attendance and +20 per session win.</p></div><span class="standing-tag">ALL TIME</span></div><div class="standing-scroll"><table class="standing-table"><thead><tr><th>RANK</th><th>PLAYER</th><th>SESSIONS</th><th>G</th><th>W</th><th>L</th><th>T</th><th>WIN RATE</th><th class="points-head">TOTAL PTS</th></tr></thead><tbody>${arr.map(p=>`<tr data-player="${p.id}" tabindex="0"><td><span class="standing-rank ${playerRank(p)<=3?'top-rank':''}">${String(playerRank(p)).padStart(2,'0')}</span></td><td><div class="standing-player"><span class="avatar">${initials(p.name)}</span><b>${esc(p.name)}</b></div></td><td>${p.sessions||0}</td><td>${p.games||0}</td><td>${p.wins||0}</td><td>${p.losses||0}</td><td>${p.draws||0}</td><td>${rate(p)}%</td><td class="points-cell">${communityPoints(p)} <small>PTS</small></td></tr>`).join("")}</tbody></table></div><p class="standing-footnote">All-Time Points = (jumlah sesi hadir × 10) + (jumlah sesi dengan P tertinggi × 20). Poin P pada setiap sesi tetap menjadi catatan historis dan tidak dijumlahkan ke All-Time.</p></section><aside class="panel standing-overview"><p class="eyebrow">COMMUNITY OVERVIEW</p><h3>Historical match stats</h3><p class="standing-subtitle">Ringkasan statistik yang tersedia dari recap sesi.</p><div class="overview-metrics"><div><span>GAMES</span><strong>${totals.games}</strong></div><div><span>WINS</span><strong>${totals.wins}</strong></div><div><span>LOSSES</span><strong>${totals.losses}</strong></div><div><span>WIN RATE</span><strong>${overallRate}%</strong></div></div><div class="overview-note"><span class="overview-dot"></span><span>${db.players.length} players across ${db.sessions.length} published sessions.</span></div></aside>`:'<div class="empty">Pemain tidak ditemukan.</div>';
+  document.querySelector("#playerGrid").innerHTML=arr.length?`<section class="panel standing-panel"><div class="standing-caption"><div><p class="eyebrow">SERVE HOUSE RANKING</p><h3>All-Time Standing</h3><p class="standing-subtitle">+10 points per attendance and +20 per session win.</p></div><span class="standing-tag">ALL TIME</span></div><div class="standing-scroll"><table class="standing-table"><thead><tr><th>RANK</th><th>PLAYER</th><th>SESSIONS</th><th>G</th><th>W</th><th>L</th><th>T</th><th>WIN RATE</th><th class="points-head">TOTAL PTS</th></tr></thead><tbody>${arr.map(p=>`<tr data-player="${p.id}" tabindex="0"><td><span class="standing-rank ${playerRank(p)<=3?'top-rank':''}">${String(playerRank(p)).padStart(2,'0')}</span></td><td><div class="standing-player">${avatarMarkup(p)}<b>${esc(p.name)}</b></div></td><td>${p.sessions||0}</td><td>${p.games||0}</td><td>${p.wins||0}</td><td>${p.losses||0}</td><td>${p.draws||0}</td><td>${rate(p)}%</td><td class="points-cell">${communityPoints(p)} <small>PTS</small></td></tr>`).join("")}</tbody></table></div><p class="standing-footnote">All-Time Points = (jumlah sesi hadir × 10) + (jumlah sesi dengan P tertinggi × 20). Poin P pada setiap sesi tetap menjadi catatan historis dan tidak dijumlahkan ke All-Time.</p></section><aside class="panel standing-overview"><p class="eyebrow">COMMUNITY OVERVIEW</p><h3>Historical match stats</h3><p class="standing-subtitle">Ringkasan statistik yang tersedia dari recap sesi.</p><div class="overview-metrics"><div><span>GAMES</span><strong>${totals.games}</strong></div><div><span>WINS</span><strong>${totals.wins}</strong></div><div><span>LOSSES</span><strong>${totals.losses}</strong></div><div><span>WIN RATE</span><strong>${overallRate}%</strong></div></div><div class="overview-note"><span class="overview-dot"></span><span>${db.players.length} players across ${db.sessions.length} published sessions.</span></div></aside>`:'<div class="empty">Pemain tidak ditemukan.</div>';
   document.querySelectorAll("[data-player]").forEach(el=>{const open=()=>{selectedPlayer=el.dataset.player;go("player-detail");};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});
 }
 
@@ -82,7 +83,7 @@ function renderPlayerDetail() {
 function renderProfileCard(p,target,eyebrow) {
   const ranking=playerRank(p);
   const history=(p.sessionStats||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
-  document.querySelector(target).innerHTML=`<div class="profile-hero"><span class="avatar">${initials(p.name)}</span><div><p class="eyebrow">${eyebrow}</p><h1>${esc(p.name)}</h1><p>Serve House community player · Historical session record</p></div></div><div class="profile-grid"><div class="profile-stat"><small>GAMES PLAYED</small><strong>${p.games||0}</strong></div><div class="profile-stat"><small>WIN RATE</small><strong>${rate(p)}%</strong></div><div class="profile-stat"><small>WINS</small><strong>${p.wins||0}</strong></div><div class="profile-stat"><small>LOSSES</small><strong>${p.losses||0}</strong></div><div class="profile-stat"><small>TIES</small><strong>${p.draws||0}</strong></div><div class="profile-stat"><small>POINT DIFFERENCE</small><strong>${p.diff||0}</strong></div><div class="profile-stat"><small>ALL-TIME POINTS</small><strong>${communityPoints(p)}</strong></div></div><div class="profile-layout"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESSION HISTORY</p><h3>Performance by session</h3></div></div>${history.length?`<div class="session-detail"><table><thead><tr><th>Session</th><th>W–L–T</th><th>G</th><th>Diff</th><th>+M</th><th>Pts</th></tr></thead><tbody>${history.map(h=>`<tr><td>${fmtDate(h.date)}<br><small>${esc(h.sessionName)}</small></td><td>${h.wins}–${h.losses}–${h.draws}</td><td>${h.games}</td><td>${h.diff}</td><td>${h.compensation}</td><td>${h.points}</td></tr>`).join("")}</tbody></table></div>`:'<p class="footer-note">Belum ada sesi tercatat.</p>'}</section><section class="panel"><p class="eyebrow">PLAYER SUMMARY</p><h3>At a glance</h3><div class="rank-row"><div class="person-meta"><b>All-Time rank</b><small>Based on attendance and session wins</small></div><div class="rank-value">#${ranking||"–"}</div></div><div class="rank-row"><div class="person-meta"><b>Sessions attended</b></div><div class="rank-value">${p.sessions||0}</div></div><div class="rank-row"><div class="person-meta"><b>Session wins</b></div><div class="rank-value">${p.sessionsWon||0}</div></div><div class="rank-row"><div class="person-meta"><b>Draws</b></div><div class="rank-value">${p.draws||0}</div></div><p class="footer-note">All-Time Points = hadir (+10) + menang sesi (+20). Poin P pada masing-masing sesi tidak ditambahkan ke All-Time.</p></section></div>`;
+  document.querySelector(target).innerHTML=`${eyebrow==="MY PROFILE"?`<section class="panel profile-edit-panel"><div class="panel-heading"><div><p class="eyebrow">ACCOUNT SETTINGS</p><h3>Edit profile</h3><p class="muted">Perbarui nama tampilan dan foto profil. Foto akan tampil sebagai avatar di leaderboard dan seluruh standing.</p></div></div><form id="playerProfileForm" class="profile-edit-form"><label>Nama pemain<input id="myProfileName" maxlength="80" required value="${esc(p.name)}"></label><div class="profile-photo-field"><label for="myProfilePhoto">Foto profil komunitas</label><div class="profile-photo-picker"><div id="profilePhotoPreview" class="profile-photo-preview">${avatarMarkup(p,"profile-photo-preview-avatar")}</div><div class="profile-photo-control"><input id="myProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>Upload foto sendiri dari galeri HP atau komputer. Tidak mengambil foto akun Google. JPG, PNG, atau WebP · Maks. 3 MB.</small></div></div></div><div class="profile-edit-actions"><button class="primary-btn" type="submit" id="saveMyProfile">Simpan perubahan</button><button class="secondary-btn" type="button" id="removeMyPhoto" ${p.avatarUrl?"":"hidden"}>Hapus foto</button></div><p id="profileEditMessage" class="auth-error" aria-live="polite"></p></form></section>`:""}<div class="profile-hero">${avatarMarkup(p)}<div><p class="eyebrow">${eyebrow}</p><h1>${esc(p.name)}</h1><p>Serve House community player · Historical session record</p></div></div><div class="profile-grid"><div class="profile-stat"><small>GAMES PLAYED</small><strong>${p.games||0}</strong></div><div class="profile-stat"><small>WIN RATE</small><strong>${rate(p)}%</strong></div><div class="profile-stat"><small>WINS</small><strong>${p.wins||0}</strong></div><div class="profile-stat"><small>LOSSES</small><strong>${p.losses||0}</strong></div><div class="profile-stat"><small>TIES</small><strong>${p.draws||0}</strong></div><div class="profile-stat"><small>POINT DIFFERENCE</small><strong>${p.diff||0}</strong></div><div class="profile-stat"><small>ALL-TIME POINTS</small><strong>${communityPoints(p)}</strong></div></div><div class="profile-layout"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESSION HISTORY</p><h3>Performance by session</h3></div></div>${history.length?`<div class="session-detail"><table><thead><tr><th>Session</th><th>W–L–T</th><th>G</th><th>Diff</th><th>+M</th><th>Pts</th></tr></thead><tbody>${history.map(h=>`<tr><td>${fmtDate(h.date)}<br><small>${esc(h.sessionName)}</small></td><td>${h.wins}–${h.losses}–${h.draws}</td><td>${h.games}</td><td>${h.diff}</td><td>${h.compensation}</td><td>${h.points}</td></tr>`).join("")}</tbody></table></div>`:'<p class="footer-note">Belum ada sesi tercatat.</p>'}</section><section class="panel"><p class="eyebrow">PLAYER SUMMARY</p><h3>At a glance</h3><div class="rank-row"><div class="person-meta"><b>All-Time rank</b><small>Based on attendance and session wins</small></div><div class="rank-value">#${ranking||"–"}</div></div><div class="rank-row"><div class="person-meta"><b>Sessions attended</b></div><div class="rank-value">${p.sessions||0}</div></div><div class="rank-row"><div class="person-meta"><b>Session wins</b></div><div class="rank-value">${p.sessionsWon||0}</div></div><div class="rank-row"><div class="person-meta"><b>Draws</b></div><div class="rank-value">${p.draws||0}</div></div><p class="footer-note">All-Time Points = hadir (+10) + menang sesi (+20). Poin P pada masing-masing sesi tidak ditambahkan ke All-Time.</p></section></div>`;
 }
 
 async function loadSupabaseData(){
@@ -91,11 +92,11 @@ async function loadSupabaseData(){
     supabaseClient.from("sh_sessions").select("id,session_title,session_date,venue,status").eq("status","published").order("session_date",{ascending:false}),
     supabaseClient.from("sh_session_participants").select("session_id,player_id"),
     supabaseClient.from("sh_session_standings").select("session_id,player_id,games,wins,losses,ties,point_diff,bonus_points,session_points"),
-    supabaseClient.from("players").select("id,full_name,display_name,is_active")
+    supabaseClient.from("players").select("id,full_name,display_name,avatar_url,is_active")
   ]);
   const errors=[standingRes,sessionsRes,participantsRes,sessionStandingRes,playersCatalogRes].filter(r=>r.error);
   if(errors.length) throw new Error(errors.map(r=>r.error.message).join(" | "));
-  adminPlayerCatalog=(playersCatalogRes.data||[]).map(p=>({id:p.id,name:p.display_name||p.full_name,fullName:p.full_name,isActive:p.is_active}));
+  adminPlayerCatalog=(playersCatalogRes.data||[]).map(p=>({id:p.id,name:p.display_name||p.full_name,fullName:p.full_name,isActive:p.is_active,avatarUrl:p.avatar_url||null}));
   const alltime=new Map(standingRes.data.map(x=>[x.player_id,x]));
   const sessionById=new Map(sessionsRes.data.map(x=>[x.id,x]));
   const statsByPlayer=new Map();
@@ -108,7 +109,7 @@ async function loadSupabaseData(){
   }
   db.players=standingRes.data.map(row=>{
     const st=statsByPlayer.get(row.player_id)||{games:0,wins:0,losses:0,draws:0,diff:0,compensation:0,sessionStats:[]};
-    return {id:row.player_id,name:row.display_name||row.full_name,fullName:row.full_name,sessions:Number(row.sessions_attended||0),sessionsWon:Number(row.sessions_won||0),allTimePoints:Number(row.all_time_points||0),rank:Number(row.rank||0),...st};
+    const catalog=adminPlayerCatalog.find(x=>x.id===row.player_id); return {id:row.player_id,name:row.display_name||row.full_name,fullName:row.full_name,avatarUrl:catalog?.avatarUrl||null,sessions:Number(row.sessions_attended||0),sessionsWon:Number(row.sessions_won||0),allTimePoints:Number(row.all_time_points||0),rank:Number(row.rank||0),...st};
   });
   const attendanceBySession=new Map(); for(const row of participantsRes.data)attendanceBySession.set(row.session_id,(attendanceBySession.get(row.session_id)||0)+1);
   const standingsBySession=new Map();
@@ -155,7 +156,7 @@ function showClaimPanel(){
 function renderClaimResults(query){
   const list=document.querySelector("#claimResults"), q=query.trim().toLowerCase();
   const options=db.players.filter(p=>p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
-  list.innerHTML=options.map(p=>`<button class="claim-option" type="button" data-claim-player="${esc(p.id)}"><span class="avatar">${initials(p.name)}</span><span>${esc(p.name)}</span><span>Claim ↗</span></button>`).join("")||'<p class="muted">Nama tidak ditemukan.</p>';
+  list.innerHTML=options.map(p=>`<button class="claim-option" type="button" data-claim-player="${esc(p.id)}">${avatarMarkup(p)}<span>${esc(p.name)}</span><span>Claim ↗</span></button>`).join("")||'<p class="muted">Nama tidak ditemukan.</p>';
   list.querySelectorAll("[data-claim-player]").forEach(btn=>btn.addEventListener("click",()=>claimPlayer(btn.dataset.claimPlayer)));
 }
 async function claimPlayer(playerId){
@@ -288,6 +289,50 @@ function showAdminDashboard(){
   document.querySelectorAll('[data-admin-panel]').forEach(p=>p.classList.remove('active'));
 }
 
+
+function previewMyProfilePhoto(){
+  const input=document.querySelector('#myProfilePhoto');
+  const preview=document.querySelector('#profilePhotoPreview');
+  const file=input?.files?.[0];
+  if(!preview||!file)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024)return;
+  const reader=new FileReader();
+  reader.onload=()=>{preview.innerHTML=`<span class="avatar profile-photo-preview-avatar"><img src="${reader.result}" alt="Preview foto profil"></span>`;};
+  reader.readAsDataURL(file);
+}
+
+async function saveMyProfile(event){
+  event.preventDefault(); if(!authUser||!linkedPlayerId||!supabaseClient)return;
+  const name=document.querySelector('#myProfileName').value.trim();
+  const file=document.querySelector('#myProfilePhoto').files[0];
+  const msg=document.querySelector('#profileEditMessage'), btn=document.querySelector('#saveMyProfile');
+  if(!name){msg.textContent='Nama pemain wajib diisi.';return;}
+  const duplicate=db.players.find(p=>p.id!==linkedPlayerId&&p.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());
+  if(duplicate){msg.textContent=`Nama “${duplicate.name}” sudah digunakan. Gunakan nama lain.`;return;}
+  if(file && (!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024)){msg.textContent='Pilih foto JPG, PNG, atau WebP maksimal 3 MB.';return;}
+  btn.disabled=true; btn.textContent='Menyimpan…'; msg.textContent='';
+  try{
+    let avatarUrl=db.players.find(p=>p.id===linkedPlayerId)?.avatarUrl||null;
+    if(file){
+      const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
+      const path=`${authUser.id}/${Date.now()}.${ext}`;
+      const {error:uploadError}=await supabaseClient.storage.from('player-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+      if(uploadError)throw uploadError;
+      const {data}=supabaseClient.storage.from('player-avatars').getPublicUrl(path); avatarUrl=data.publicUrl;
+    }
+    const {error}=await supabaseClient.rpc('sh_update_my_profile',{p_full_name:name,p_avatar_url:avatarUrl});
+    if(error)throw error;
+    toast('Profil berhasil diperbarui.'); await loadSupabaseData(); renderProfile();
+  }catch(error){msg.textContent=error.message||'Gagal menyimpan profil.';}
+  finally{btn.disabled=false;btn.textContent='Simpan perubahan';}
+}
+async function removeMyProfilePhoto(){
+  if(!authUser||!linkedPlayerId)return;
+  const {error}=await supabaseClient.rpc('sh_update_my_profile',{p_full_name:db.players.find(p=>p.id===linkedPlayerId)?.name,p_avatar_url:null});
+  if(error){toast('Gagal menghapus foto: '+error.message);return;}
+  await loadSupabaseData();renderProfile();toast('Foto profil dihapus.');
+}
+
 async function initAuthentication(){
   if(!supabaseConfigured()){
     document.querySelector("#accountBtn").textContent="Login setup needed";
@@ -322,6 +367,9 @@ async function initAuthentication(){
   });
   document.querySelector("#authClose").addEventListener("click",()=>document.querySelector("#authScreen").hidden=true);
   document.querySelector("#claimSearch").addEventListener("input",e=>renderClaimResults(e.target.value));
+  document.querySelector("#profileContent").addEventListener("submit",e=>{if(e.target.id==="playerProfileForm")saveMyProfile(e);});
+  document.querySelector("#profileContent").addEventListener("change",e=>{if(e.target.id==="myProfilePhoto")previewMyProfilePhoto();});
+  document.querySelector("#profileContent").addEventListener("click",e=>{if(e.target.id==="removeMyPhoto")removeMyProfilePhoto();});
 }
 async function applySession(session){
   authUser=session?.user||null; linkedPlayerId=null;

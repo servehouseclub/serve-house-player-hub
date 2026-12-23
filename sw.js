@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v17-retro-tennis";
+const CACHE = "serve-house-v18-player-profile";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
