@@ -46,3 +46,27 @@ html, body, button, input, select, textarea, table, th, td, small, strong, b, h1
 .hero-copy { color: rgba(255,255,255,.88) !important; }
 .hero .eyebrow { color: #c8dc9d !important; }
 @media (max-width: 700px) { .hero { min-height: 430px; padding: 34px 25px; background-position: 58% center !important; } .hero h1 { font-size: clamp(34px, 10vw, 52px) !important; } }
+
+/* All-time community standing table */
+.standing-panel{padding:24px 25px;overflow:hidden}
+.standing-caption{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.standing-caption h3{font-size:22px;margin:0;color:var(--forest);font-weight:700}
+.standing-caption .eyebrow{margin:0 0 7px}
+.standing-subtitle{font-size:12px;color:var(--muted);margin:6px 0 0}
+.standing-tag{font-size:9px;letter-spacing:1.3px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:20px;white-space:nowrap}
+.standing-scroll{overflow-x:auto;width:100%}
+.standing-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.standing-table th{padding:13px 12px;text-align:left;color:var(--muted);font-size:9px;letter-spacing:1.1px;font-weight:600;border-bottom:1px solid var(--line)}
+.standing-table td{padding:13px 12px;border-bottom:1px solid #e9e4da;color:var(--text);font-weight:500}
+.standing-table tbody tr{cursor:pointer;transition:background .15s}
+.standing-table tbody tr:hover{background:#f4f5ed}
+.standing-rank{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#eeece4;color:#657064;font-size:10px;font-weight:700}
+.standing-rank.top-rank{background:#e3ead9;color:#31523c}
+.standing-player{display:flex;align-items:center;gap:10px;min-width:185px}
+.standing-player .avatar{width:34px;height:34px;font-size:10px;flex:none}
+.standing-player b{font-size:12px;font-weight:600}
+.standing-table .points-head,.standing-table .points-cell{text-align:right}
+.standing-table .points-cell{font-size:15px;font-weight:800;color:var(--forest)}
+.standing-table .points-cell small{font-size:8px;letter-spacing:1px;color:var(--muted);font-weight:600}
+.standing-footnote{font-size:10px;color:var(--muted);line-height:1.65;margin:15px 0 0}
+@media(max-width:760px){.standing-panel{padding:17px 13px}.standing-caption h3{font-size:18px}.standing-table th,.standing-table td{padding:11px 9px}.standing-table{font-size:11px}.standing-player{min-width:160px}.standing-footnote{font-size:9px}}

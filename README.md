@@ -29,3 +29,7 @@ This is a static demo PWA using browser local storage. It does not yet have a sh
 
 ## December 2026 real recap (v7)
 This build includes the real PDLUP recap from `Recap Match Serve House December.xlsx` for 11, 12, and 17 December 2026. It contains 17 unique players, 3 sessions, 28 doubles matches, and 112 player-games. The app uses a new localStorage namespace (`v3`) and service-worker cache (`v7`) so older demo data cannot override the current recap. All interface typography is Poppins, and the hero uses the Serve House group-play photo.
+
+
+## All-Time Community Standing
+Leaderboard is ranked by cumulative Serve House community points: attendance +10 per session, win +20 per match, loss +5 per match, and session MVP +10. The current PDLUP recap does not identify session MVPs, so MVP bonuses remain zero until that information is supplied. Tie-breakers: wins, win rate, games played, then player name.

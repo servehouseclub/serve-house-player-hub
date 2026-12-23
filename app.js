@@ -14,8 +14,11 @@ function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;",
 function initials(n) { return n.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(); }
 function total(p) { return (p.wins||0)+(p.losses||0)+(p.draws||0); }
 function rate(p) { return total(p) ? (p.wins/total(p)*100).toFixed(1) : "0.0"; }
+function communityPoints(p) {
+  return (p.sessions||0)*10 + (p.wins||0)*20 + (p.losses||0)*5 + (p.mvpSessions||0)*10;
+}
 function sortedPlayers() {
-  return [...db.players].sort((a,b)=>(b.wins-a.wins)||(+rate(b)- +rate(a))||(b.games-a.games)||(b.points-a.points)||a.name.localeCompare(b.name));
+  return [...db.players].sort((a,b)=>(communityPoints(b)-communityPoints(a))||(b.wins-a.wins)||(+rate(b)- +rate(a))||(b.games-a.games)||a.name.localeCompare(b.name));
 }
 function fmtDate(d) { return d ? new Date(d+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}) : "Date not set"; }
 function toast(msg) { const el=document.querySelector("#toast"); if(!el)return; el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2400); }
@@ -31,19 +34,19 @@ function render() { renderHome(); renderPlayers(); renderSessions(); renderProfi
 function renderHome() {
   const players=db.players.length, sessions=db.sessions.length;
   const matches=db.sessions.reduce((n,s)=>n+(s.matches||0),0);
-  const topWins=Math.max(...db.players.map(p=>p.wins));
-  const topNames=db.players.filter(p=>p.wins===topWins).map(p=>p.name);
+  const topPoints=Math.max(...db.players.map(communityPoints));
+  const topNames=db.players.filter(p=>communityPoints(p)===topPoints).map(p=>p.name);
   const stats=[
     ["PLAYERS",players,"unique players in recap"],
     ["SESSIONS",sessions,"published PDLUP sessions"],
     ["MATCHES",matches,"doubles matches recorded"],
-    ["MOST WINS",`${topWins} wins`,topNames.join(", ")]
+    ["TOP COMMUNITY POINTS",`${topPoints} pts`,topNames.join(", ")]
   ];
   document.querySelector("#communityStats").innerHTML=stats.map(x=>`<div class="stat-card"><small>${x[0]}</small><strong class="${x[0]==='MOST WINS'?'champion-name':''}">${esc(x[1])}</strong><span>${esc(x[2])}</span></div>`).join("");
-  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map((p,i)=>`<div class="rank-row"><span class="rank-num">${String(i+1).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b><small>${p.games} games · ${rate(p)}% win rate</small></div><div class="rank-value">${p.wins}<small>WINS</small></div></div>`).join("");
+  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map((p,i)=>`<div class="rank-row"><span class="rank-num">${String(i+1).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b><small>${p.wins}W · ${p.losses}L · ${p.sessions} sessions</small></div><div class="rank-value">${communityPoints(p)}<small>POINTS</small></div></div>`).join("");
   document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="session-row"><span class="avatar">SH</span><div class="person-meta"><b>${esc(s.name)}</b><small>${fmtDate(s.date)} · ${esc(s.venue)} · ${s.time}</small></div><span class="pill success">PUBLISHED</span></div>`).join("");
   const heading=document.querySelector("#page-home .content-grid .panel:first-child h3");
-  if(heading) heading.textContent="Community leaderboard";
+  if(heading) heading.textContent="All-time standing";
   const note=document.querySelector("#page-home .section-heading .subtle");
   if(note) note.textContent="DEC 11–17, 2026";
 }
@@ -51,9 +54,9 @@ function renderHome() {
 function renderPlayers() {
   const q=(document.querySelector("#playerSearch")?.value||"").toLowerCase();
   const arr=sortedPlayers().filter(p=>p.name.toLowerCase().includes(q));
-  document.querySelector("#playerCount").textContent=`${arr.length} PLAYERS`;
-  document.querySelector("#playerGrid").innerHTML=arr.map(p=>`<article class="player-card" data-player="${p.id}"><div class="player-card-top"><span class="avatar">${initials(p.name)}</span><div><h3>${esc(p.name)}</h3><p>PDLUP points · ${p.points}</p></div></div><div class="mini-stats"><div><b>${p.wins}</b><small>WINS</small></div><div><b>${rate(p)}%</b><small>WIN RATE</small></div><div><b>${p.games}</b><small>GAMES</small></div></div></article>`).join("")||'<div class="empty">Pemain tidak ditemukan.</div>';
-  document.querySelectorAll("[data-player]").forEach(el=>el.onclick=()=>{selectedPlayer=el.dataset.player;go("player-detail");});
+  document.querySelector("#playerCount").textContent=`${arr.length} PLAYERS · ALL TIME`;
+  document.querySelector("#playerGrid").innerHTML=arr.length?`<section class="panel standing-panel"><div class="standing-caption"><div><p class="eyebrow">SERVE HOUSE RANKING</p><h3>All-Time Community Standing</h3><p class="standing-subtitle">Accumulated points from every published mabar session.</p></div><span class="standing-tag">DEC 2026</span></div><div class="standing-scroll"><table class="standing-table"><thead><tr><th>RANK</th><th>PLAYER</th><th>PLAYED</th><th>W</th><th>L</th><th>WIN RATE</th><th>MVP</th><th class="points-head">TOTAL PTS</th></tr></thead><tbody>${arr.map((p,i)=>`<tr data-player="${p.id}" tabindex="0"><td><span class="standing-rank ${i<3?'top-rank':''}">${String(i+1).padStart(2,'0')}</span></td><td><div class="standing-player"><span class="avatar">${initials(p.name)}</span><b>${esc(p.name)}</b></div></td><td>${p.games}</td><td>${p.wins}</td><td>${p.losses}</td><td>${rate(p)}%</td><td>${p.mvpSessions||0}</td><td class="points-cell">${communityPoints(p)} <small>PTS</small></td></tr>`).join("")}</tbody></table></div><p class="standing-footnote">Poin = kehadiran (10) + menang (20) + kalah (5) + MVP sesi (10). MVP belum masuk perhitungan karena belum tersedia di file rekap.</p></section>`:'<div class="empty">Pemain tidak ditemukan.</div>';
+  document.querySelectorAll("[data-player]").forEach(el=>{const open=()=>{selectedPlayer=el.dataset.player;go("player-detail");};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};});
 }
 
 function renderSessions() {
@@ -78,11 +81,11 @@ function renderPlayerDetail() {
 function renderProfileCard(p,target,eyebrow) {
   const ranking=sortedPlayers().findIndex(x=>x.id===p.id)+1;
   const history=(p.sessionStats||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
-  document.querySelector(target).innerHTML=`<div class="profile-hero"><span class="avatar">${initials(p.name)}</span><div><p class="eyebrow">${eyebrow}</p><h1>${esc(p.name)}</h1><p>Serve House community player · December 2026 recap</p></div></div><div class="profile-grid"><div class="profile-stat"><small>GAMES PLAYED</small><strong>${p.games}</strong></div><div class="profile-stat"><small>WIN RATE</small><strong>${rate(p)}%</strong></div><div class="profile-stat"><small>WINS</small><strong>${p.wins}</strong></div><div class="profile-stat"><small>LOSSES</small><strong>${p.losses}</strong></div><div class="profile-stat"><small>POINT DIFFERENCE</small><strong>${p.diff}</strong></div><div class="profile-stat"><small>TOTAL PDLUP POINTS</small><strong>${p.points}</strong></div></div><div class="profile-layout"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESSION HISTORY</p><h3>Performance by session</h3></div></div>${history.length?`<div class="session-detail"><table><thead><tr><th>Session</th><th>W–L–T</th><th>G</th><th>Diff</th><th>+M</th><th>Pts</th></tr></thead><tbody>${history.map(h=>`<tr><td>${fmtDate(h.date)}<br><small>${esc(h.sessionName)}</small></td><td>${h.wins}–${h.losses}–${h.draws}</td><td>${h.games}</td><td>${h.diff}</td><td>${h.compensation}</td><td>${h.points}</td></tr>`).join("")}</tbody></table></div>`:'<p class="footer-note">Belum ada sesi tercatat.</p>'}</section><section class="panel"><p class="eyebrow">PLAYER SUMMARY</p><h3>At a glance</h3><div class="rank-row"><div class="person-meta"><b>Community ranking</b><small>By total wins, then win rate</small></div><div class="rank-value">#${ranking}</div></div><div class="rank-row"><div class="person-meta"><b>Sessions attended</b></div><div class="rank-value">${p.sessions}</div></div><div class="rank-row"><div class="person-meta"><b>Compensation (+M)</b></div><div class="rank-value">${p.compensation}</div></div><div class="rank-row"><div class="person-meta"><b>Draws</b></div><div class="rank-value">${p.draws}</div></div><p class="footer-note">Total PDLUP points dijumlahkan dari poin setiap sesi yang tersedia pada rekap ini. Ini bukan rating progresif.</p></section></div>`;
+  document.querySelector(target).innerHTML=`<div class="profile-hero"><span class="avatar">${initials(p.name)}</span><div><p class="eyebrow">${eyebrow}</p><h1>${esc(p.name)}</h1><p>Serve House community player · December 2026 recap</p></div></div><div class="profile-grid"><div class="profile-stat"><small>GAMES PLAYED</small><strong>${p.games}</strong></div><div class="profile-stat"><small>WIN RATE</small><strong>${rate(p)}%</strong></div><div class="profile-stat"><small>WINS</small><strong>${p.wins}</strong></div><div class="profile-stat"><small>LOSSES</small><strong>${p.losses}</strong></div><div class="profile-stat"><small>POINT DIFFERENCE</small><strong>${p.diff}</strong></div><div class="profile-stat"><small>ALL-TIME COMMUNITY POINTS</small><strong>${communityPoints(p)}</strong></div></div><div class="profile-layout"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESSION HISTORY</p><h3>Performance by session</h3></div></div>${history.length?`<div class="session-detail"><table><thead><tr><th>Session</th><th>W–L–T</th><th>G</th><th>Diff</th><th>+M</th><th>Pts</th></tr></thead><tbody>${history.map(h=>`<tr><td>${fmtDate(h.date)}<br><small>${esc(h.sessionName)}</small></td><td>${h.wins}–${h.losses}–${h.draws}</td><td>${h.games}</td><td>${h.diff}</td><td>${h.compensation}</td><td>${h.points}</td></tr>`).join("")}</tbody></table></div>`:'<p class="footer-note">Belum ada sesi tercatat.</p>'}</section><section class="panel"><p class="eyebrow">PLAYER SUMMARY</p><h3>At a glance</h3><div class="rank-row"><div class="person-meta"><b>Community ranking</b><small>By accumulated community points</small></div><div class="rank-value">#${ranking}</div></div><div class="rank-row"><div class="person-meta"><b>Sessions attended</b></div><div class="rank-value">${p.sessions}</div></div><div class="rank-row"><div class="person-meta"><b>MVP sessions</b></div><div class="rank-value">${p.mvpSessions||0}</div></div><div class="rank-row"><div class="person-meta"><b>Compensation (+M)</b></div><div class="rank-value">${p.compensation}</div></div><div class="rank-row"><div class="person-meta"><b>Draws</b></div><div class="rank-value">${p.draws}</div></div><p class="footer-note">Community points = hadir (10) + menang (20) + kalah (5) + MVP sesi (10). MVP belum tersedia pada rekap ini, jadi bonus MVP belum dihitung.</p></section></div>`;
 }
 
 document.querySelector("#playerSearch").addEventListener("input",renderPlayers);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.querySelector("#installBtn").hidden=false;});
 document.querySelector("#installBtn").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.querySelector("#installBtn").hidden=true;});
-if("serviceWorker"in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=7").catch(()=>{}));}
+if("serviceWorker"in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=8").catch(()=>{}));}
 render();
