@@ -356,3 +356,40 @@ html,body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-seri
 .home-table-head{display:grid;grid-template-columns:40px 36px minmax(90px,1fr) 32px 32px 28px 25px 25px 48px auto;gap:7px;padding:0 3px 8px;color:#66736b;font-size:8px;font-weight:900;letter-spacing:.8px;align-items:center}
 .home-table-head span:nth-child(2){grid-column:2 / 4}.home-table-head span:nth-child(3){grid-column:4}.home-table-head span:nth-child(4){grid-column:5}.home-table-head span:nth-child(5){grid-column:6}.home-table-head span:nth-child(6){grid-column:7}.home-table-head span:nth-child(7){grid-column:8}.home-table-head span:nth-child(8){grid-column:9}.home-table-head span:nth-child(9){grid-column:10;white-space:nowrap}
 @media(max-width:1000px){.home-table-head{display:none}}
+
+/* LEADERBOARD ALIGNMENT + HERO BLEND REFINEMENT */
+.hero{margin-bottom:-2px;border:0;border-radius:0 0 18px 18px;isolation:isolate;background-image:linear-gradient(90deg,rgba(0,28,21,.82) 0%,rgba(0,28,21,.56) 43%,rgba(0,28,21,.12) 100%),url('serve-house-court-hero.png');}
+.hero:before{display:none}
+.hero:after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;top:auto;width:auto;height:112px;border:0;border-radius:0;background:linear-gradient(180deg,rgba(233,231,220,0) 0%,rgba(233,231,220,.58) 58%,var(--bg) 100%);transform:none;pointer-events:none}
+.hero-copy-block{position:relative;z-index:2}
+.home-feature-grid{position:relative;z-index:2;margin-top:-1px;gap:14px;grid-template-columns:minmax(0,1.38fr) minmax(320px,.72fr)}
+.home-leaderboard-panel{padding:23px 24px 18px;min-width:0}
+.home-leaderboard-panel .panel-heading{align-items:center;margin-bottom:18px}
+.home-leaderboard-panel .panel-heading h3{font-family:'Manrope',sans-serif!important;font-size:29px;font-weight:900;letter-spacing:-1.2px}
+.home-leaderboard-panel .panel-heading .eyebrow{font-size:9px;letter-spacing:2px}
+.home-leaderboard-panel .panel-heading .muted{display:none}
+.home-table-head,.home-rank-row{display:grid;grid-template-columns:34px 36px minmax(105px,1fr) 52px 32px 32px 32px 32px 58px 76px;column-gap:6px;align-items:center}
+.home-table-head{padding:0 7px 10px;color:#758078;font-size:8px;font-weight:900;letter-spacing:.65px;white-space:nowrap}
+.home-table-head span{grid-column:auto!important;text-align:center}
+.home-table-head span:nth-child(2){text-align:left}
+.home-rank-row{padding:9px 7px;border-bottom:1px solid #dfe2d8;min-height:55px;border-radius:0;transition:background .18s ease}
+.home-rank-row .home-rank-num{font:900 17px 'Manrope',sans-serif;text-align:center}
+.home-rank-row .avatar{width:34px;height:34px}
+.home-rank-row .person-meta{min-width:0}
+.home-rank-row .person-meta b{font:800 12px 'Manrope',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.home-mini-stat{display:block!important;text-align:center;font:800 11px 'Manrope',sans-serif;color:#1a2c25;white-space:nowrap}
+.home-rank-score{font:900 21px 'Manrope',sans-serif;text-align:right;white-space:nowrap}
+.home-rank-score small{font:800 8px 'Manrope',sans-serif}
+.home-rank-row.rank-gold{background:linear-gradient(90deg,#eaff64,#d8f72b);border-radius:12px;border:0;margin:2px 0 5px;padding-top:10px;padding-bottom:10px}
+.home-rank-row.rank-silver{background:linear-gradient(90deg,#eef0e9,#dfe4dc);border-radius:12px;border:0;margin:2px 0 5px;padding-top:10px;padding-bottom:10px}
+.home-rank-row.rank-bronze{background:linear-gradient(90deg,#f3e2d1,#e9c8a8);border-radius:12px;border:0;margin:2px 0 5px;padding-top:10px;padding-bottom:10px}
+.home-rank-row.rank-gold .home-rank-num{color:#294300}
+.home-rank-row.rank-silver .home-rank-num{color:#52605a}
+.home-rank-row.rank-bronze .home-rank-num{color:#75451f}
+.home-overview-panel{margin-top:0;border-radius:17px;padding:23px 22px;align-self:stretch}
+.home-overview-panel h3{font-family:'Manrope',sans-serif!important;font-size:26px;font-weight:900;letter-spacing:-.8px;line-height:1.1}
+.home-stat-card strong{font-family:'Manrope',sans-serif;font-weight:900;font-size:34px}
+.home-stat-card{min-height:112px}
+@media(max-width:1100px){.home-table-head,.home-rank-row{grid-template-columns:30px 32px minmax(90px,1fr) 42px 28px 28px 28px 28px 50px 66px;column-gap:4px}.home-rank-row .person-meta b{font-size:11px}.home-mini-stat{font-size:10px}.home-rank-score{font-size:18px}}
+@media(max-width:900px){.home-feature-grid{grid-template-columns:1fr;margin-top:0}.hero:after{height:80px}.home-table-head,.home-rank-row{grid-template-columns:30px 34px minmax(100px,1fr) 45px 30px 30px 30px 30px 52px 70px}.home-table-head{font-size:7px}}
+@media(max-width:650px){.hero{margin-bottom:0}.hero:after{height:60px}.home-feature-grid{margin-top:0}.home-leaderboard-panel{padding:16px 12px}.home-table-head{display:none}.home-rank-row{grid-template-columns:28px 30px minmax(0,1fr) 58px;gap:6px;padding:9px 5px}.home-mini-stat{display:none!important}.home-rank-row .avatar{width:29px;height:29px}.home-rank-row .person-meta b{font-size:11px}.home-rank-score{font-size:17px}.home-leaderboard-panel .panel-heading h3{font-size:26px}.home-overview-panel h3{font-size:24px}}
