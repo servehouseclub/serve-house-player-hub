@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png?v=8" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <title>Serve House Player Hub</title>
 </head>
 <body>
@@ -20,6 +20,7 @@
       </a>
       <div class="top-actions">
         <span class="live-dot"></span><span class="top-label">COMMUNITY RECORD</span>
+        <button class="auth-top-btn" id="accountBtn" type="button">Sign in</button>
         <button class="icon-btn" id="installBtn" hidden title="Install app">＋</button>
       </div>
     </header>
@@ -80,7 +81,26 @@
       <button class="nav-item" data-nav="profile"><span>◉</span><small>My Profile</small></button>
     </nav>
   </div>
+  <section class="auth-screen" id="authScreen" hidden aria-live="polite">
+    <div class="auth-card">
+      <img src="serve-house-monogram.png" alt="Serve House" class="auth-logo">
+      <p class="eyebrow">SERVE HOUSE PLAYER HUB</p>
+      <h1 id="authTitle">Welcome to the club.</h1>
+      <p id="authCopy">Login dengan Google untuk mengklaim player profile milik lo. Leaderboard dan arsip tetap bisa dilihat publik.</p>
+      <button class="google-btn" id="googleSignIn" type="button"><span class="google-g">G</span> Continue with Google</button>
+      <p class="auth-error" id="authError"></p>
+      <div id="claimPanel" hidden>
+        <label class="claim-label" for="claimSearch">Pilih nama lo di database Serve House</label>
+        <input id="claimSearch" class="claim-input" type="search" placeholder="Cari nama pemain..." autocomplete="off">
+        <div id="claimResults" class="claim-results"></div>
+        <p class="claim-warning">Klaim langsung aktif. Pastikan nama yang dipilih benar karena satu profil hanya bisa diklaim satu akun Google.</p>
+      </div>
+      <button class="auth-secondary" id="authClose" type="button">Back to public leaderboard</button>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js?v=8"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=1"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
