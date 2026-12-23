@@ -1,32 +1,27 @@
-# Serve House Player Hub — visual refresh
+# Serve House Player Hub — December 2026 Recap
 
-A responsive, static PWA prototype for Serve House Tennis Social Club.
+Static PWA dashboard for Serve House Tennis Social Club.
 
-## What's changed
-- Visual identity refreshed to match the supplied Serve House logo: forest green, warm ivory, muted sage and restrained champagne accents.
-- Serve House monogram added to the header; custom app icon updated.
-- Editorial typography, quieter tennis-court linework and subtle tennis-ball motif.
-- Individual player cards open each player's own profile.
-- Demo dataset replaced with the supplied PDLUP leaderboard screenshot for **Friday Night Rally / Double Jumat 11/12**, 11 Dec 2026, 21:00–23:00, Terre Arena, Mexicano.
-- Includes six players, G, W-L-T, Diff, +M where visible, points where visible, and recent form inferred from visible green/red markers.
-- PDLUP values obscured by the phone overlay are intentionally left blank rather than guessed.
+## Real data imported
+Source: `Recap Match Serve House December.xlsx`
 
-## Run locally
-From this folder:
+Included PDLUP sessions:
+- 11 Dec 2026, 21:00–23:00 — Terre Arena
+- 12 Dec 2026, 07:00–09:00 — Rekket Space
+- 17 Dec 2026, 06:00–08:00 — Terre Arena
 
-```bash
-python -m http.server 8000
-```
+Summary:
+- 3 sessions
+- 17 unique players
+- 112 player-games
+- 28 doubles matches
 
-Open `http://localhost:8000`.
+Player totals combine W/L/T, G, point difference, compensation (+M), and session points (P) across the available sessions. The sum of P is displayed as total session points; it is not a progressive PDLUP rating.
 
-## Important data notes
-- The current dataset contains only one supplied session. Player totals shown are therefore this session's figures, not full community all-time totals.
-- The screenshot shows Bobby Romadhoni as Tournament Champion. The first two PDLUP point values are obscured and left blank.
-- The green/red recent-form dots are transcribed from the visible screenshot; they are not a substitute for the raw PDLUP export.
-- This prototype uses browser localStorage and is not connected to Supabase or a shared database. It has no real authentication or role-based security.
-- Before treating it as the official player hub, connect a secured backend and import the original PDLUP export file (Excel/CSV) so the complete source data can be validated.
+## Data limitations
+The workbook contains session-level player standings, not individual match pairings, per-match scores, or a chronological W/L sequence. The app therefore does not invent match-by-match history or recent form. It displays session breakdowns instead.
 
+## Deploy
+Upload the contents of this folder to the root of the `serve-house-player-hub` GitHub repository and overwrite files with matching names. GitHub Pages will redeploy automatically.
 
-## App icon update
-The installed app icon now uses the supplied Serve House SH monogram artwork. PWA icon assets: `icon-192.png`, `icon-512.png`, and `apple-touch-icon.png`. The service worker cache is bumped to `serve-house-v5`.
+This is a static demo PWA using browser local storage. It does not yet have a shared database, player login, or protected admin portal.

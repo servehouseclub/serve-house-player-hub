@@ -1,77 +1,88 @@
-const DEMO = {
- players:[
-  {id:"p1",name:"Bobby Romadhoni",rating:null,wins:5,losses:2,draws:0,sessions:1,streak:0,games:7,diff:5,compensation:0,points:null,form:["W","W","W","L","W","W","L"]},
-  {id:"p2",name:"Reza Wardhana",rating:null,wins:4,losses:3,draws:0,sessions:1,streak:0,games:7,diff:5,compensation:null,points:null,form:["W","L","L","W","W","W","W"]},
-  {id:"p3",name:"Wildan Saputra",rating:null,wins:4,losses:3,draws:0,sessions:1,streak:0,games:7,diff:1,compensation:0,points:17,form:["L","W","W","L","L","W","W"]},
-  {id:"p4",name:"Daaqif Fahmi",rating:null,wins:4,losses:3,draws:0,sessions:1,streak:0,games:7,diff:1,compensation:0,points:16,form:["L","W","W","W","L","W","L"]},
-  {id:"p5",name:"Yohanes Wahyu",rating:null,wins:2,losses:4,draws:0,sessions:1,streak:0,games:6,diff:-1,compensation:2,points:15,form:["W","L","L","W","L","L"]},
-  {id:"p6",name:"Daffa Hakim",rating:null,wins:1,losses:5,draws:0,sessions:1,streak:0,games:6,diff:-11,compensation:2,points:10,form:["L","L","L","L","W","L"]}
- ],
- sessions:[
-  {id:"s1",name:"Friday Night Rally",date:"2026-12-11",venue:"Terre Arena",format:"Mexicano · Double",players:6,matches:7,status:"published",champion:"Bobby Romadhoni",standing:[
-   ["Bobby Romadhoni",5,2,0,5,0,null,7],
-   ["Reza Wardhana",4,3,0,5,null,null,7],
-   ["Wildan Saputra",4,3,0,1,0,17,7],
-   ["Daaqif Fahmi",4,3,0,1,0,16,7],
-   ["Yohanes Wahyu",2,4,0,-1,2,15,6],
-   ["Daffa Hakim",1,5,0,-11,2,10,6]
-  ]}
- ]
-};
-const STORE="servehouse_mvp_v1";
-let db=loadDB(), currentPage="home", selectedPlayer="p1", deferredPrompt=null;
-function loadDB(){try{return JSON.parse(localStorage.getItem(STORE))||structuredClone(DEMO)}catch{return structuredClone(DEMO)}}
-function saveDB(){localStorage.setItem(STORE,JSON.stringify(db))}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function initials(n){return n.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()}
-function total(p){return p.wins+p.losses+p.draws}
-function rate(p){return total(p)?(p.wins/total(p)*100).toFixed(1):"0.0"}
-function sortedPlayers(){return [...db.players].sort((a,b)=>b.wins-a.wins||Number(rate(b))-Number(rate(a))||total(b)-total(a)||b.rating-a.rating)}
-function fmtDate(d){if(!d)return "Date not set";return new Date(d+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}
-function toast(msg){const el=document.querySelector("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
-function go(page){currentPage=page;document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.nav===page));render();window.scrollTo({top:0,behavior:"smooth"})}
-document.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(n){e.preventDefault();go(n.dataset.nav)}});
-function render(){renderHome();renderPlayers();renderSessions();renderProfile();renderPlayerDetail()}
-function renderHome(){
- const sessions=db.sessions.length;
- const games=db.players.reduce((sum,p)=>sum+(p.games||0),0);
- const champion=db.sessions[0]?.champion||sortedPlayers()[0]?.name||"—";
- document.querySelector("#communityStats").innerHTML=[
-  ["PLAYERS",db.players.length,"players in this session"],["SESSIONS",sessions,"verified PDLUP session"],["PLAYER GAMES",games,"total games played"],["SESSION CHAMPION",champion,"Friday Night Rally"]
- ].map(x=>`<div class="stat-card"><small>${x[0]}</small><strong class="${x[0]==='SESSION CHAMPION'?'champion-name':''}">${x[1]}</strong><span>${x[2]}</span></div>`).join("");
- document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map((p,i)=>`<div class="rank-row"><span class="rank-num">${String(i+1).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b><small>${p.games??total(p)} games · ${rate(p)}% win rate</small></div><div class="rank-value">${p.wins}<small>WINS</small></div></div>`).join("");
- document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<div class="session-row"><span class="avatar">SH</span><div class="person-meta"><b>${esc(s.name)}</b><small>${fmtDate(s.date)} · ${esc(s.venue||"Venue TBD")}</small></div><span class="pill success">${s.status==="published"?"PUBLISHED":"DRAFT"}</span></div>`).join("")||'<div class="empty">Belum ada sesi.</div>';
+const DEMO = {"players":[{"id":"aditya-dhanist","name":"Aditya Dhanist","rating":null,"wins":2,"losses":3,"draws":0,"sessions":1,"games":5,"diff":-3,"compensation":2,"points":11,"sessionStats":[{"sessionId":"s1712","sessionName":"Double Fun Game","date":"2026-12-17","wins":2,"losses":3,"draws":0,"diff":-3,"compensation":2,"points":11,"games":5}]},{"id":"agfa","name":"Agfa","rating":null,"wins":1,"losses":6,"draws":0,"sessions":1,"games":7,"diff":-15,"compensation":0,"points":7,"sessionStats":[{"sessionId":"s1212","sessionName":"Double Fun Game","date":"2026-12-12","wins":1,"losses":6,"draws":0,"diff":-15,"compensation":0,"points":7,"games":7}]},{"id":"al","name":"Al","rating":null,"wins":4,"losses":1,"draws":0,"sessions":1,"games":5,"diff":7,"compensation":2,"points":16,"sessionStats":[{"sessionId":"s1712","sessionName":"Double Fun Game","date":"2026-12-17","wins":4,"losses":1,"draws":0,"diff":7,"compensation":2,"points":16,"games":5}]},{"id":"andi-arief","name":"Andi Arief","rating":null,"wins":0,"losses":5,"draws":0,"sessions":1,"games":5,"diff":-10,"compensation":2,"points":8,"sessionStats":[{"sessionId":"s1712","sessionName":"Double Fun Game","date":"2026-12-17","wins":0,"losses":5,"draws":0,"diff":-10,"compensation":2,"points":8,"games":5}]},{"id":"bagas-muhammad","name":"Bagas Muhammad","rating":null,"wins":2,"losses":5,"draws":0,"sessions":1,"games":7,"diff":-7,"compensation":0,"points":11,"sessionStats":[{"sessionId":"s1212","sessionName":"Double Fun Game","date":"2026-12-12","wins":2,"losses":5,"draws":0,"diff":-7,"compensation":0,"points":11,"games":7}]},{"id":"bobby-romadhoni","name":"Bobby Romadhoni","rating":null,"wins":5,"losses":2,"draws":0,"sessions":1,"games":7,"diff":5,"compensation":0,"points":18,"sessionStats":[{"sessionId":"s1112","sessionName":"Double Fun Game","date":"2026-12-11","wins":5,"losses":2,"draws":0,"diff":5,"compensation":0,"points":18,"games":7}]},{"id":"daafiq-fahmi","name":"Daafiq Fahmi","rating":null,"wins":4,"losses":3,"draws":0,"sessions":1,"games":7,"diff":1,"compensation":0,"points":16,"sessionStats":[{"sessionId":"s1112","sessionName":"Double Fun Game","date":"2026-12-11","wins":4,"losses":3,"draws":0,"diff":1,"compensation":0,"points":16,"games":7}]},{"id":"daffa-hakiim","name":"Daffa Hakiim","rating":null,"wins":1,"losses":5,"draws":0,"sessions":1,"games":6,"diff":-11,"compensation":2,"points":10,"sessionStats":[{"sessionId":"s1112","sessionName":"Double Fun Game","date":"2026-12-11","wins":1,"losses":5,"draws":0,"diff":-11,"compensation":2,"points":10,"games":6}]},{"id":"denny-nugrah","name":"Denny Nugrah","rating":null,"wins":5,"losses":2,"draws":0,"sessions":1,"games":7,"diff":5,"compensation":0,"points":17,"sessionStats":[{"sessionId":"s1212","sessionName":"Double Fun Game","date":"2026-12-12","wins":5,"losses":2,"draws":0,"diff":5,"compensation":0,"points":17,"games":7}]},{"id":"dominica-frianita","name":"Dominica Frianita","rating":null,"wins":5,"losses":1,"draws":0,"sessions":1,"games":6,"diff":5,"compensation":0,"points":16,"sessionStats":[{"sessionId":"s1712","sessionName":"Double Fun Game","date":"2026-12-17","wins":5,"losses":1,"draws":0,"diff":5,"compensation":0,"points":16,"games":6}]},{"id":"hanggar","name":"Hanggar","rating":null,"wins":5,"losses":1,"draws":0,"sessions":1,"games":6,"diff":12,"compensation":2,"points":20,"sessionStats":[{"sessionId":"s1212","sessionName":"Double Fun Game","date":"2026-12-12","wins":5,"losses":1,"draws":0,"diff":12,"compensation":2,"points":20,"games":6}]},{"id":"jan","name":"Jan","rating":null,"wins":2,"losses":5,"draws":0,"sessions":1,"games":7,"diff":-7,"compensation":0,"points":11,"sessionStats":[{"sessionId":"s1212","sessionName":"Double Fun Game","date":"2026-12-12","wins":2,"losses":5,"draws":0,"diff":-7,"compensation":0,"points":11,"games":7}]},{"id":"merry-damayanti","name":"Merry Damayanti","rating":null,"wins":5,"losses":1,"draws":0,"sessions":1,"games":6,"diff":12,"compensation":2,"points":20,"sessionStats":[{"sessionId":"s1212","sessionName":"Double Fun Game","date":"2026-12-12","wins":5,"losses":1,"draws":0,"diff":12,"compensation":2,"points":20,"games":6}]},{"id":"reza-wardhana","name":"Reza Wardhana","rating":null,"wins":4,"losses":3,"draws":0,"sessions":1,"games":7,"diff":5,"compensation":0,"points":18,"sessionStats":[{"sessionId":"s1112","sessionName":"Double Fun Game","date":"2026-12-11","wins":4,"losses":3,"draws":0,"diff":5,"compensation":0,"points":18,"games":7}]},{"id":"widi-zarkis","name":"Widi Zarkis","rating":null,"wins":3,"losses":3,"draws":0,"sessions":1,"games":6,"diff":1,"compensation":0,"points":14,"sessionStats":[{"sessionId":"s1712","sessionName":"Double Fun Game","date":"2026-12-17","wins":3,"losses":3,"draws":0,"diff":1,"compensation":0,"points":14,"games":6}]},{"id":"wildan-saputra","name":"Wildan Saputra","rating":null,"wins":4,"losses":3,"draws":0,"sessions":1,"games":7,"diff":1,"compensation":0,"points":17,"sessionStats":[{"sessionId":"s1112","sessionName":"Double Fun Game","date":"2026-12-11","wins":4,"losses":3,"draws":0,"diff":1,"compensation":0,"points":17,"games":7}]},{"id":"yohanes-wahyu","name":"Yohanes Wahyu","rating":null,"wins":4,"losses":7,"draws":0,"sessions":2,"games":11,"diff":-1,"compensation":4,"points":28,"sessionStats":[{"sessionId":"s1112","sessionName":"Double Fun Game","date":"2026-12-11","wins":2,"losses":4,"draws":0,"diff":-1,"compensation":2,"points":15,"games":6},{"sessionId":"s1712","sessionName":"Double Fun Game","date":"2026-12-17","wins":2,"losses":3,"draws":0,"diff":0,"compensation":2,"points":13,"games":5}]}],"sessions":[{"id":"s1112","name":"Double Fun Game","date":"2026-12-11","time":"21.00–23.00","day":"Jumat malam","venue":"Terre Arena","format":"Double Fun Game","players":6,"matches":10,"status":"published","leaders":["Bobby Romadhoni","Reza Wardhana"],"standing":[["Bobby Romadhoni",5,2,0,5,0,18,7],["Reza Wardhana",4,3,0,5,0,18,7],["Wildan Saputra",4,3,0,1,0,17,7],["Daafiq Fahmi",4,3,0,1,0,16,7],["Yohanes Wahyu",2,4,0,-1,2,15,6],["Daffa Hakiim",1,5,0,-11,2,10,6]]},{"id":"s1212","name":"Double Fun Game","date":"2026-12-12","time":"07.00–09.00","day":"Sabtu pagi","venue":"Rekket Space","format":"Double Fun Game","players":6,"matches":10,"status":"published","leaders":["Hanggar","Merry Damayanti"],"standing":[["Hanggar",5,1,0,12,2,20,6],["Merry Damayanti",5,1,0,12,2,20,6],["Denny Nugrah",5,2,0,5,0,17,7],["Jan",2,5,0,-7,0,11,7],["Bagas Muhammad",2,5,0,-7,0,11,7],["Agfa",1,6,0,-15,0,7,7]]},{"id":"s1712","name":"Double Fun Game","date":"2026-12-17","time":"06.00–08.00","day":"Kamis pagi","venue":"Terre Arena","format":"Double Fun Game","players":6,"matches":8,"status":"published","leaders":["Dominica Frianita","Al"],"standing":[["Dominica Frianita",5,1,0,5,0,16,6],["Al",4,1,0,7,2,16,5],["Widi Zarkis",3,3,0,1,0,14,6],["Yohanes Wahyu",2,3,0,0,2,13,5],["Aditya Dhanist",2,3,0,-3,2,11,5],["Andi Arief",0,5,0,-10,2,8,5]]}],"dataNote":"Real recap imported from Recap Match Serve House December.xlsx; 11, 12, and 17 December 2026."};
+const STORE = "servehouse_recap_dec2026_v2";
+const MY_PLAYER_ID = "wildan-saputra";
+let db = loadDB(), currentPage = "home", selectedPlayer = MY_PLAYER_ID, deferredPrompt = null;
+
+function loadDB() {
+  try {
+    const saved = localStorage.getItem(STORE);
+    return saved ? JSON.parse(saved) : structuredClone(DEMO);
+  } catch (e) { return structuredClone(DEMO); }
 }
-function renderPlayers(){
- const q=(document.querySelector("#playerSearch")?.value||"").toLowerCase();
- const arr=sortedPlayers().filter(p=>p.name.toLowerCase().includes(q));
- document.querySelector("#playerCount").textContent=`${arr.length} PLAYERS`;
- document.querySelector("#playerGrid").innerHTML=arr.map((p)=>`<article class="player-card" data-player="${p.id}"><div class="player-card-top"><span class="avatar">${initials(p.name)}</span><div><h3>${esc(p.name)}</h3><p>${p.points!=null?`PDLUP points · ${p.points}`:"PDLUP points · not visible"}</p></div></div><div class="mini-stats"><div><b>${p.wins}</b><small>WINS</small></div><div><b>${rate(p)}%</b><small>WIN RATE</small></div><div><b>${total(p)}</b><small>MATCHES</small></div></div></article>`).join("")||'<div class="empty">Pemain tidak ditemukan.</div>';
- document.querySelectorAll("[data-player]").forEach(el=>el.onclick=()=>{selectedPlayer=el.dataset.player;go("player-detail")});
+function saveDB() { localStorage.setItem(STORE, JSON.stringify(db)); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function initials(n) { return n.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(); }
+function total(p) { return (p.wins||0)+(p.losses||0)+(p.draws||0); }
+function rate(p) { return total(p) ? (p.wins/total(p)*100).toFixed(1) : "0.0"; }
+function sortedPlayers() {
+  return [...db.players].sort((a,b)=>(b.wins-a.wins)||(+rate(b)- +rate(a))||(b.games-a.games)||(b.points-a.points)||a.name.localeCompare(b.name));
 }
-function renderSessions(){
- document.querySelector("#sessionList").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<article class="session-card"><div><span class="pill ${s.status==="published"?"success":"warning"}">${s.status==="published"?"PUBLISHED":"DRAFT"}</span><h3 style="margin-top:9px">${esc(s.name)}</h3><p>${fmtDate(s.date)} · ${esc(s.venue||"Venue TBD")} · ${esc(s.format||"Format TBD")}</p><p style="margin-top:6px">${s.players||s.standing?.length||0} players · PDLUP leaderboard</p></div><button data-session="${s.id}">View standing ↗</button></article>`).join("")||'<div class="empty">Belum ada sesi.</div>';
- document.querySelectorAll("[data-session]").forEach(btn=>btn.onclick=()=>showSession(btn.dataset.session));
+function fmtDate(d) { return d ? new Date(d+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}) : "Date not set"; }
+function toast(msg) { const el=document.querySelector("#toast"); if(!el)return; el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2400); }
+function go(page) {
+  currentPage=page;
+  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));
+  document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.nav===page));
+  render(); window.scrollTo({top:0,behavior:"smooth"});
 }
-function showSession(id){
- const s=db.sessions.find(x=>x.id===id);if(!s)return;
- const html=`<div class="page-intro"><p class="eyebrow">SESSION ARCHIVE</p><h1>${esc(s.name)}<span class="accent">.</span></h1><p>${fmtDate(s.date)} · ${esc(s.venue||"Venue TBD")} · ${esc(s.format||"")} · 21.00–23.00</p></div><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESSION STANDING</p><h3>Mexicano leaderboard</h3></div><span class="pill success">${esc(s.status)}</span></div><div class="session-detail"><table><thead><tr><th>Rank</th><th>Player</th><th>G</th><th>W–L–T</th><th>Diff</th><th>+M</th><th>Pts</th></tr></thead><tbody>${(s.standing||[]).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td>${r[7]??"—"}</td><td>${r[1]}–${r[2]}–${r[3]||0}</td><td>${r[4]??"—"}</td><td>${r[5]??"—"}</td><td>${r[6]??"—"}</td></tr>`).join("")}</tbody></table></div></section><p class="footer-note">Sumber: screenshot leaderboard PDLUP · 11 Desember 2026 · 21.00–23.00 · Terre Arena. Nilai yang tertutup overlay tidak ditebak.</p><button class="secondary-btn" style="margin-top:16px" onclick="go('sessions')">← Back to sessions</button>`;
- document.querySelector("#page-session-detail").innerHTML=html;go("session-detail");
+document.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(n){e.preventDefault();go(n.dataset.nav);}});
+function render() { renderHome(); renderPlayers(); renderSessions(); renderProfile(); renderPlayerDetail(); }
+
+function renderHome() {
+  const players=db.players.length, sessions=db.sessions.length;
+  const matches=db.sessions.reduce((n,s)=>n+(s.matches||0),0);
+  const topWins=Math.max(...db.players.map(p=>p.wins));
+  const topNames=db.players.filter(p=>p.wins===topWins).map(p=>p.name);
+  const stats=[
+    ["PLAYERS",players,"unique players in recap"],
+    ["SESSIONS",sessions,"published PDLUP sessions"],
+    ["MATCHES",matches,"doubles matches recorded"],
+    ["MOST WINS",`${topWins} wins`,topNames.join(", ")]
+  ];
+  document.querySelector("#communityStats").innerHTML=stats.map(x=>`<div class="stat-card"><small>${x[0]}</small><strong class="${x[0]==='MOST WINS'?'champion-name':''}">${esc(x[1])}</strong><span>${esc(x[2])}</span></div>`).join("");
+  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map((p,i)=>`<div class="rank-row"><span class="rank-num">${String(i+1).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b><small>${p.games} games · ${rate(p)}% win rate</small></div><div class="rank-value">${p.wins}<small>WINS</small></div></div>`).join("");
+  document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="session-row"><span class="avatar">SH</span><div class="person-meta"><b>${esc(s.name)}</b><small>${fmtDate(s.date)} · ${esc(s.venue)} · ${s.time}</small></div><span class="pill success">PUBLISHED</span></div>`).join("");
+  const heading=document.querySelector("#page-home .content-grid .panel:first-child h3");
+  if(heading) heading.textContent="Community leaderboard";
+  const note=document.querySelector("#page-home .section-heading .subtle");
+  if(note) note.textContent="DEC 11–17, 2026";
 }
-function renderProfile(){
- const p=db.players.find(x=>x.id==="p1")||db.players[0];if(!p)return;
- renderProfileCard(p,"#profileContent","MY PROFILE");
+
+function renderPlayers() {
+  const q=(document.querySelector("#playerSearch")?.value||"").toLowerCase();
+  const arr=sortedPlayers().filter(p=>p.name.toLowerCase().includes(q));
+  document.querySelector("#playerCount").textContent=`${arr.length} PLAYERS`;
+  document.querySelector("#playerGrid").innerHTML=arr.map(p=>`<article class="player-card" data-player="${p.id}"><div class="player-card-top"><span class="avatar">${initials(p.name)}</span><div><h3>${esc(p.name)}</h3><p>PDLUP points · ${p.points}</p></div></div><div class="mini-stats"><div><b>${p.wins}</b><small>WINS</small></div><div><b>${rate(p)}%</b><small>WIN RATE</small></div><div><b>${p.games}</b><small>GAMES</small></div></div></article>`).join("")||'<div class="empty">Pemain tidak ditemukan.</div>';
+  document.querySelectorAll("[data-player]").forEach(el=>el.onclick=()=>{selectedPlayer=el.dataset.player;go("player-detail");});
 }
-function renderPlayerDetail(){
- const p=db.players.find(x=>x.id===selectedPlayer)||db.players[0];if(!p)return;
- renderProfileCard(p,"#playerDetailContent","PLAYER PROFILE");
+
+function renderSessions() {
+  document.querySelector("#sessionList").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<article class="session-card"><div><span class="pill success">PUBLISHED</span><h3 style="margin-top:9px">${esc(s.name)}</h3><p>${fmtDate(s.date)} · ${esc(s.venue)} · ${esc(s.time)} · ${esc(s.format)}</p><p style="margin-top:6px">${s.players} players · ${s.matches} doubles matches</p><p style="margin-top:4px;color:var(--muted);font-size:13px">Top points: ${esc(s.leaders.join(" & "))}</p></div><button data-session="${s.id}">View standing ↗</button></article>`).join("")||'<div class="empty">Belum ada sesi.</div>';
+  document.querySelectorAll("[data-session]").forEach(btn=>btn.onclick=()=>showSession(btn.dataset.session));
 }
-function renderProfileCard(p,target,eyebrow){
- const max=Math.max(1,p.rating||1);
- document.querySelector(target).innerHTML=`<div class="profile-hero"><span class="avatar">${initials(p.name)}</span><div><p class="eyebrow">${eyebrow}</p><h1>${esc(p.name)}</h1><p>Serve House community player · All-time record</p></div></div><div class="profile-grid"><div class="profile-stat"><small>GAMES PLAYED</small><strong>${p.games??total(p)}</strong></div><div class="profile-stat"><small>WIN RATE</small><strong>${rate(p)}%</strong></div><div class="profile-stat"><small>WINS</small><strong>${p.wins}</strong></div><div class="profile-stat"><small>LOSSES</small><strong>${p.losses}</strong></div><div class="profile-stat"><small>POINT DIFFERENCE</small><strong>${p.diff??"—"}</strong></div><div class="profile-stat"><small>PDLUP POINTS</small><strong>${p.points??"—"}</strong></div></div><section class="panel form-panel"><div><p class="eyebrow">MATCH FORM</p><h3>Recent results</h3></div><div class="form-dots">${(p.form||[]).map(x=>`<span class="form-dot ${x==='W'?'win':x==='L'?'loss':'draw'}" title="${x==='W'?'Win':x==='L'?'Loss':'Draw'}"></span>`).join("")}</div><div class="form-legend"><span>W · Win</span><span>L · Loss</span><span>D · Draw</span></div></section><div class="profile-layout"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">PERFORMANCE</p><h3>All-time record</h3></div></div><div class="bar-list"><div class="bar-item"><b>Wins</b><div class="bar-track"><i style="width:${total(p)?p.wins/total(p)*100:0}%"></i></div><b>${p.wins}</b></div><div class="bar-item"><b>Losses</b><div class="bar-track"><i style="width:${total(p)?p.losses/total(p)*100:0}%;background:#ff7e78"></i></div><b>${p.losses}</b></div><div class="bar-item"><b>Draws</b><div class="bar-track"><i style="width:${total(p)?p.draws/total(p)*100:0}%;background:#f6c968"></i></div><b>${p.draws}</b></div></div><p class="footer-note">Data profil ini berasal dari export PDLUP sesi 11 Desember 2026. Riwayat rating belum tersedia pada file contoh.</p></section><section class="panel"><p class="eyebrow">PLAYER SUMMARY</p><h3>At a glance</h3><div class="rank-row"><div class="person-meta"><b>All-time ranking</b><small>By total wins</small></div><div class="rank-value">#${sortedPlayers().findIndex(x=>x.id===p.id)+1}</div></div><div class="rank-row"><div class="person-meta"><b>Sessions attended</b></div><div class="rank-value">${p.sessions||0}</div></div><div class="rank-row"><div class="person-meta"><b>Compensation (+M)</b></div><div class="rank-value">${p.compensation??"—"}</div></div><div class="rank-row"><div class="person-meta"><b>Session rank</b></div><div class="rank-value">#${sortedPlayers().findIndex(x=>x.id===p.id)+1}</div></div></section></div>`;
+
+function showSession(id) {
+  const s=db.sessions.find(x=>x.id===id);if(!s)return;
+  const html=`<div class="page-intro"><p class="eyebrow">SESSION ARCHIVE</p><h1>${esc(s.name)}<span class="accent">.</span></h1><p>${fmtDate(s.date)} · ${esc(s.day)} · ${esc(s.venue)} · ${esc(s.time)} · ${esc(s.format)}</p></div><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESSION STANDING</p><h3>PDLUP leaderboard</h3></div><span class="pill success">PUBLISHED</span></div><div class="session-detail"><table><thead><tr><th>Rank</th><th>Player</th><th>G</th><th>W–L–T</th><th>Diff</th><th>+M</th><th>Pts</th></tr></thead><tbody>${s.standing.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td>${r[7]}</td><td>${r[1]}–${r[2]}–${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join("")}</tbody></table></div></section><p class="footer-note">Sumber: Recap Match Serve House December.xlsx · PDLUP export. G = games played; W–L–T = wins, losses, ties; Diff = point difference; +M = compensation; Pts = session points.</p><button class="secondary-btn" style="margin-top:16px" onclick="go('sessions')">← Back to sessions</button>`;
+  document.querySelector("#page-session-detail").innerHTML=html;go("session-detail");
 }
+
+function renderProfile() {
+  const p=db.players.find(x=>x.id===MY_PLAYER_ID)||sortedPlayers()[0];if(!p)return;
+  renderProfileCard(p,"#profileContent","MY PROFILE");
+}
+function renderPlayerDetail() {
+  const p=db.players.find(x=>x.id===selectedPlayer)||sortedPlayers()[0];if(!p)return;
+  renderProfileCard(p,"#playerDetailContent","PLAYER PROFILE");
+}
+function renderProfileCard(p,target,eyebrow) {
+  const ranking=sortedPlayers().findIndex(x=>x.id===p.id)+1;
+  const history=(p.sessionStats||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  document.querySelector(target).innerHTML=`<div class="profile-hero"><span class="avatar">${initials(p.name)}</span><div><p class="eyebrow">${eyebrow}</p><h1>${esc(p.name)}</h1><p>Serve House community player · December 2026 recap</p></div></div><div class="profile-grid"><div class="profile-stat"><small>GAMES PLAYED</small><strong>${p.games}</strong></div><div class="profile-stat"><small>WIN RATE</small><strong>${rate(p)}%</strong></div><div class="profile-stat"><small>WINS</small><strong>${p.wins}</strong></div><div class="profile-stat"><small>LOSSES</small><strong>${p.losses}</strong></div><div class="profile-stat"><small>POINT DIFFERENCE</small><strong>${p.diff}</strong></div><div class="profile-stat"><small>TOTAL PDLUP POINTS</small><strong>${p.points}</strong></div></div><div class="profile-layout"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">SESSION HISTORY</p><h3>Performance by session</h3></div></div>${history.length?`<div class="session-detail"><table><thead><tr><th>Session</th><th>W–L–T</th><th>G</th><th>Diff</th><th>+M</th><th>Pts</th></tr></thead><tbody>${history.map(h=>`<tr><td>${fmtDate(h.date)}<br><small>${esc(h.sessionName)}</small></td><td>${h.wins}–${h.losses}–${h.draws}</td><td>${h.games}</td><td>${h.diff}</td><td>${h.compensation}</td><td>${h.points}</td></tr>`).join("")}</tbody></table></div>`:'<p class="footer-note">Belum ada sesi tercatat.</p>'}</section><section class="panel"><p class="eyebrow">PLAYER SUMMARY</p><h3>At a glance</h3><div class="rank-row"><div class="person-meta"><b>Community ranking</b><small>By total wins, then win rate</small></div><div class="rank-value">#${ranking}</div></div><div class="rank-row"><div class="person-meta"><b>Sessions attended</b></div><div class="rank-value">${p.sessions}</div></div><div class="rank-row"><div class="person-meta"><b>Compensation (+M)</b></div><div class="rank-value">${p.compensation}</div></div><div class="rank-row"><div class="person-meta"><b>Draws</b></div><div class="rank-value">${p.draws}</div></div><p class="footer-note">Total PDLUP points dijumlahkan dari poin setiap sesi yang tersedia pada rekap ini. Ini bukan rating progresif.</p></section></div>`;
+}
+
 document.querySelector("#playerSearch").addEventListener("input",renderPlayers);
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.querySelector("#installBtn").hidden=false});
-document.querySelector("#installBtn").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.querySelector("#installBtn").hidden=true});
-if("serviceWorker"in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=4").catch(()=>{}))}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.querySelector("#installBtn").hidden=false;});
+document.querySelector("#installBtn").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.querySelector("#installBtn").hidden=true;});
+if("serviceWorker"in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=6").catch(()=>{}));}
 render();
