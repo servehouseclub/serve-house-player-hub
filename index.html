@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png?v=8" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=12">
   <title>Serve House Player Hub</title>
 </head>
 <body>
@@ -20,7 +20,7 @@
       </a>
       <div class="top-actions">
         <span class="live-dot"></span><span class="top-label">COMMUNITY RECORD</span>
-        <button class="auth-top-btn" id="accountBtn" type="button">Sign in</button>
+        <button class="auth-top-btn" id="adminNavBtn" type="button" hidden>Admin</button><button class="auth-top-btn" id="accountBtn" type="button">Sign in</button>
         <button class="icon-btn" id="installBtn" hidden title="Install app">＋</button>
       </div>
     </header>
@@ -60,6 +60,12 @@
         <div class="session-list" id="sessionList"></div>
       </section>
 
+      <section class="page" id="page-admin">
+        <div class="page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Session manager<span class="accent">.</span></h1><p>Input rekap akhir per pemain. Data baru akan tersimpan sebagai published session.</p></div>
+        <section class="panel admin-panel"><div class="admin-form-grid"><label>Nama sesi<input id="adminSessionTitle" placeholder="Contoh: Morning Rally @ Terre Arena"></label><label>Tanggal & waktu<input id="adminSessionDate" type="datetime-local"></label><label>Venue<input id="adminVenue" placeholder="Terre Arena"></label><label>Source key<input id="adminSourceKey" placeholder="Contoh: 2312-6AM" autocomplete="off"></label></div>
+        <div class="panel-heading admin-heading"><div><p class="eyebrow">PLAYER RECAP</p><h3>Rekap per pemain</h3><p class="muted">Centang pemain yang hadir, lalu isi statistik akhirnya.</p></div><button class="secondary-btn" id="adminAddPlayer" type="button">+ Add player</button></div>
+        <div id="adminPlayerRows" class="admin-player-rows"></div><button class="primary-btn" id="adminSaveSession" type="button">Save & publish session ↗</button><p id="adminMessage" class="auth-error"></p></section>
+      </section>
       <section class="page" id="page-profile">
         <div id="profileContent"></div>
       </section>
@@ -101,6 +107,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=3"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

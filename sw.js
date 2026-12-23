@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v12-live-supabase";
+const CACHE = "serve-house-v13-admin-summary";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
