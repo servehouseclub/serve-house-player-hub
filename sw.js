@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v10-google-auth";
+const CACHE = "serve-house-v11-supabase-config";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
