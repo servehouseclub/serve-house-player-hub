@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png?v=8" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
   <title>Serve House Player Hub</title>
 </head>
 <body>
@@ -28,12 +28,13 @@
     <main id="mainContent" class="main-content">
       <section class="page active" id="page-home">
         <div class="hero">
-          <div>
-            <p class="eyebrow">PLAY. CONNECT. ELEVATE.</p>
-            <h1>Building community,<br><em>elevate the game - together.</em></h1>
-            <p class="hero-copy">Catatan pertandingan, pencapaian, dan perjalanan setiap pemain Serve House — tersimpan dalam satu tempat.</p>
-            <button class="primary-btn" data-nav="players">Meet the players <span>↗</span></button>
+          <div class="hero-copy-block">
+            <p class="eyebrow">SERVE HOUSE</p>
+            <h1>ALL-TIME<br><em>STANDING</em></h1>
+            <p class="hero-tagline">BUILDING COMMUNITY, ELEVATE THE GAME — TOGETHER</p>
+            <button class="primary-btn" data-nav="players">Explore leaderboard <span>↗</span></button>
           </div>
+          <span class="hero-ball" aria-hidden="true"></span>
         </div>
         <div class="section-heading"><div><p class="eyebrow">THE COMMUNITY</p><h2>The club, in numbers</h2></div><span class="subtle">ALL TIME</span></div>
         <div class="stat-grid" id="communityStats"></div>
@@ -139,6 +140,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=3"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
