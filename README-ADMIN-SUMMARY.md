@@ -13,7 +13,7 @@ This package adds an admin-only session recap form using the confirmed workflow:
 3. Confirm your Google user remains in `public.admin_users`. The SQL does not remove historical rows, player IDs, claims, or admins.
 
 ## Use
-Sign in with the Google account registered in `admin_users`. The Admin button appears only for that account. Create a session, enter a unique Source key, choose attendees, and enter each player's final summary. G must equal W + L + T. Saving publishes the session. Reusing a Source key updates that same session's recap rather than duplicating it.
+Sign in with the Google account registered in `admin_users`. The Admin button appears only for that account. Create a session using the format YYYYMMDD Nama Sesi @Venue. Pick date and time from the native calendar/clock controls. Add only attendees using the existing-player dropdown, or create a new player inline. Enter each player's final summary; blank stat fields are saved as 0, and G must equal W + L + T. The Source key is generated automatically from the session date, time, and title; it is not entered by the admin.
 
 ## Security
 Both RPC functions verify `auth.uid()` against `public.admin_users` server-side. Do not expose service-role keys in the browser. The public leaderboard remains read-only.

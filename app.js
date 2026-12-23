@@ -174,28 +174,50 @@ async function checkAdmin(){
   if(isAdminUser)renderAdminPlayerRows();
 }
 function renderAdminPlayerRows(){
-  const host=document.querySelector("#adminPlayerRows"); if(!host)return;
-  host.innerHTML=db.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="admin-player-row" data-admin-player="${esc(p.id)}"><label class="admin-player-name"><input type="checkbox" class="admin-attend" checked><b>${esc(p.name)}</b></label>${[['games','G'],['wins','W'],['losses','L'],['ties','T'],['point_diff','DIFF'],['bonus_points','+M'],['session_points','P']].map(([k,l])=>`<label>${l}<input class="admin-stat" data-field="${k}" type="number" step="1" value="0"></label>`).join('')}</div>`).join('')||'<p class="muted">Belum ada pemain aktif.</p>';
+ const select=document.querySelector('#adminPlayerSelect'); if(!select)return;
+ const used=new Set([...document.querySelectorAll('.admin-player-row')].map(el=>el.dataset.adminPlayer));
+ const available=db.players.filter(p=>!used.has(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
+ select.innerHTML='<option value="">Pilih pemain existing...</option>'+available.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+ const host=document.querySelector('#adminPlayerRows');
+ if(host&&!host.querySelector('.admin-player-row'))host.innerHTML='<p class="admin-empty">Belum ada pemain ditambahkan.</p>';
 }
-async function adminAddPlayer(){
- const name=prompt('Nama lengkap pemain baru:'); if(!name||!name.trim())return;
- const {error}=await supabaseClient.rpc('sh_admin_add_player',{p_full_name:name.trim()});
+function adminAppendPlayer(player){
+ if(!player||document.querySelector(`.admin-player-row[data-admin-player="${CSS.escape(player.id)}"]`))return;
+ const host=document.querySelector('#adminPlayerRows');
+ host.querySelector('.admin-empty')?.remove();
+ const fields=[['games','G'],['wins','W'],['losses','L'],['ties','T'],['point_diff','DIFF'],['bonus_points','+M'],['session_points','P']];
+ const row=document.createElement('div');row.className='admin-player-row';row.dataset.adminPlayer=player.id;
+ row.innerHTML=`<div class="admin-player-name"><b>${esc(player.name)}</b><button type="button" class="admin-remove-player" aria-label="Hapus ${esc(player.name)}" title="Hapus pemain">×</button></div>${fields.map(([key,label])=>`<label>${label}<input class="admin-stat" data-field="${key}" type="number" step="1" inputmode="numeric" placeholder="—"></label>`).join('')}`;
+ host.appendChild(row);renderAdminPlayerRows();
+}
+async function adminCreatePlayer(){
+ const input=document.querySelector('#adminNewPlayerName'),name=input.value.trim();if(!name){input.focus();return;}
+ const existing=db.players.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
+ if(existing){adminAppendPlayer(existing);input.value='';toast('Pemain existing ditambahkan.');return;}
+ const {data,error}=await supabaseClient.rpc('sh_admin_add_player',{p_full_name:name});
  if(error){toast('Gagal tambah pemain: '+error.message);return;}
- await loadSupabaseData();renderAdminPlayerRows();toast('Pemain berhasil ditambahkan.');
+ await loadSupabaseData();const player=db.players.find(p=>p.id===data)||db.players.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
+ if(player)adminAppendPlayer(player);input.value='';toast('Pemain baru berhasil dibuat dan ditambahkan.');
+}
+function makeSessionSourceKey(title,date,time){
+ const slug=title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55);
+ return `${date.replaceAll('-','')}-${time.replace(':','')}-${slug}`;
 }
 async function adminSaveSession(){
  const msg=document.querySelector('#adminMessage'),btn=document.querySelector('#adminSaveSession');
- const title=document.querySelector('#adminSessionTitle').value.trim(),date=document.querySelector('#adminSessionDate').value,venue=document.querySelector('#adminVenue').value.trim(),source=document.querySelector('#adminSourceKey').value.trim();
- if(!title||!date||!venue||!source){msg.textContent='Lengkapi nama sesi, tanggal, venue, dan source key.';return;}
- const rows=[...document.querySelectorAll('.admin-player-row')].map(el=>{const vals={};el.querySelectorAll('.admin-stat').forEach(i=>vals[i.dataset.field]=Number(i.value||0));return {player_id:el.dataset.adminPlayer,attended:el.querySelector('.admin-attend').checked,...vals};}).filter(x=>x.attended);
- if(!rows.length){msg.textContent='Pilih minimal satu pemain yang hadir.';return;}
- for(const r of rows){if(r.games!==r.wins+r.losses+r.ties){msg.textContent='Validasi gagal: G harus sama dengan W + L + T untuk setiap pemain.';return;}}
+ const title=document.querySelector('#adminSessionTitle').value.trim(),date=document.querySelector('#adminSessionDate').value,time=document.querySelector('#adminSessionTime').value,venue=document.querySelector('#adminVenue').value.trim();
+ if(!title||!date||!time||!venue){msg.textContent='Lengkapi nama sesi, tanggal, jam, dan venue.';return;}
+ const rows=[...document.querySelectorAll('.admin-player-row')].map(el=>{const vals={};el.querySelectorAll('.admin-stat').forEach(i=>vals[i.dataset.field]=i.value.trim()===''?0:Number(i.value));return {player_id:el.dataset.adminPlayer,attended:true,...vals};});
+ if(!rows.length){msg.textContent='Tambahkan minimal satu pemain yang hadir.';return;}
+ for(const r of rows){if(!Number.isInteger(r.games)||!Number.isInteger(r.wins)||!Number.isInteger(r.losses)||!Number.isInteger(r.ties)||r.games!==r.wins+r.losses+r.ties){msg.textContent='Validasi gagal: G harus sama dengan W + L + T. Pastikan semua angka berupa bilangan bulat.';return;}}
+ const localDate=new Date(`${date}T${time}:00`);if(Number.isNaN(localDate.getTime())){msg.textContent='Tanggal atau jam tidak valid.';return;}
+ const payload={session_title:title,session_date:localDate.toISOString(),venue,source_sheet:makeSessionSourceKey(title,date,time),rows};
  btn.disabled=true;msg.textContent='Menyimpan sesi...';
- const payload={session_title:title,session_date:new Date(date).toISOString(),venue,source_sheet:source,rows};
- const {data,error}=await supabaseClient.rpc('sh_admin_save_session_summary',{p_payload:payload});
+ const {error}=await supabaseClient.rpc('sh_admin_save_session_summary',{p_payload:payload});
  btn.disabled=false;
  if(error){msg.textContent=error.message;return;}
  msg.textContent='Sesi berhasil disimpan dan dipublikasikan.';toast('Session published.');
+ document.querySelector('#adminSessionTitle').value='';document.querySelector('#adminSessionDate').value='';document.querySelector('#adminSessionTime').value='';document.querySelector('#adminVenue').value='';document.querySelector('#adminPlayerRows').innerHTML='<p class="admin-empty">Belum ada pemain ditambahkan.</p>';renderAdminPlayerRows();
  await loadSupabaseData();
 }
 async function initAuthentication(){
@@ -213,7 +235,11 @@ async function initAuthentication(){
   supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0);});
   document.querySelector("#accountBtn").addEventListener("click",()=>authUser?signOut():openAuth());
   document.querySelector("#adminNavBtn").addEventListener("click",()=>{if(isAdminUser)go("admin");});
-  document.querySelector("#adminAddPlayer").addEventListener("click",adminAddPlayer);
+  document.querySelector("#adminAddSelectedPlayer").addEventListener("click",()=>{const id=document.querySelector('#adminPlayerSelect').value;const player=db.players.find(p=>p.id===id);if(player)adminAppendPlayer(player);});
+  document.querySelector("#adminCreatePlayer").addEventListener("click",adminCreatePlayer);
+  document.querySelector("#adminNewPlayerName").addEventListener("keydown",e=>{if(e.key==='Enter'){e.preventDefault();adminCreatePlayer();}});
+  document.querySelector("#adminPlayerRows").addEventListener("click",e=>{const b=e.target.closest('.admin-remove-player');if(b){b.closest('.admin-player-row').remove();renderAdminPlayerRows();}});
+  ['adminSessionDate','adminSessionTime'].forEach(id=>{const el=document.querySelector('#'+id);el.addEventListener('keydown',e=>e.preventDefault());el.addEventListener('paste',e=>e.preventDefault());});
   document.querySelector("#adminSaveSession").addEventListener("click",adminSaveSession);
   document.querySelector("#googleSignIn").addEventListener("click",async()=>{
     document.querySelector("#authError").textContent="";

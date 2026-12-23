@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v13-admin-summary";
+const CACHE = "serve-house-v14-admin-attendee-picker";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",

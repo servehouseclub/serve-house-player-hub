@@ -62,9 +62,21 @@
 
       <section class="page" id="page-admin">
         <div class="page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Session manager<span class="accent">.</span></h1><p>Input rekap akhir per pemain. Data baru akan tersimpan sebagai published session.</p></div>
-        <section class="panel admin-panel"><div class="admin-form-grid"><label>Nama sesi<input id="adminSessionTitle" placeholder="Contoh: Morning Rally @ Terre Arena"></label><label>Tanggal & waktu<input id="adminSessionDate" type="datetime-local"></label><label>Venue<input id="adminVenue" placeholder="Terre Arena"></label><label>Source key<input id="adminSourceKey" placeholder="Contoh: 2312-6AM" autocomplete="off"></label></div>
-        <div class="panel-heading admin-heading"><div><p class="eyebrow">PLAYER RECAP</p><h3>Rekap per pemain</h3><p class="muted">Centang pemain yang hadir, lalu isi statistik akhirnya.</p></div><button class="secondary-btn" id="adminAddPlayer" type="button">+ Add player</button></div>
-        <div id="adminPlayerRows" class="admin-player-rows"></div><button class="primary-btn" id="adminSaveSession" type="button">Save & publish session ↗</button><p id="adminMessage" class="auth-error"></p></section>
+        <section class="panel admin-panel">
+          <div class="admin-form-grid">
+            <label>Nama sesi<input id="adminSessionTitle" placeholder="Contoh: Morning Rally @ Terre Arena" autocomplete="off"><small class="admin-hint">Format: <b>YYYYMMDD Nama Sesi @Venue</b><br>Contoh: 20261223 Morning Rally @Terre Arena</small></label>
+            <div class="admin-date-time"><label>Tanggal<input id="adminSessionDate" type="date" inputmode="none" aria-label="Pilih tanggal"></label><label>Jam mulai<input id="adminSessionTime" type="time" inputmode="none" aria-label="Pilih jam"></label></div>
+            <label>Venue<input id="adminVenue" placeholder="Contoh: Terre Arena" autocomplete="off"></label>
+          </div>
+          <div class="admin-player-picker">
+            <div><p class="eyebrow">PLAYER RECAP</p><h3>Tambah pemain yang hadir</h3><p class="muted">Pilih nama pemain satu per satu. Pemain yang sudah ditambahkan tidak akan muncul lagi di pilihan.</p></div>
+            <div class="admin-picker-controls"><select id="adminPlayerSelect"><option value="">Pilih pemain existing...</option></select><button class="secondary-btn" id="adminAddSelectedPlayer" type="button">+ Tambahkan</button></div>
+            <div class="admin-new-player"><input id="adminNewPlayerName" placeholder="Nama pemain baru" autocomplete="off"><button class="secondary-btn" id="adminCreatePlayer" type="button">+ Buat pemain</button></div>
+          </div>
+          <div id="adminPlayerRows" class="admin-player-rows"><p class="admin-empty">Belum ada pemain ditambahkan.</p></div>
+          <div class="admin-save-row"><p class="admin-hint">G harus sama dengan W + L + T. Kolom statistik yang dikosongkan akan disimpan sebagai 0.</p><button class="primary-btn" id="adminSaveSession" type="button">Save & publish session ↗</button></div>
+          <p id="adminMessage" class="auth-error"></p>
+        </section>
       </section>
       <section class="page" id="page-profile">
         <div id="profileContent"></div>
