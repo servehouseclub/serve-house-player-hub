@@ -393,3 +393,112 @@ html,body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-seri
 @media(max-width:1100px){.home-table-head,.home-rank-row{grid-template-columns:30px 32px minmax(90px,1fr) 42px 28px 28px 28px 28px 50px 66px;column-gap:4px}.home-rank-row .person-meta b{font-size:11px}.home-mini-stat{font-size:10px}.home-rank-score{font-size:18px}}
 @media(max-width:900px){.home-feature-grid{grid-template-columns:1fr;margin-top:0}.hero:after{height:80px}.home-table-head,.home-rank-row{grid-template-columns:30px 34px minmax(100px,1fr) 45px 30px 30px 30px 30px 52px 70px}.home-table-head{font-size:7px}}
 @media(max-width:650px){.hero{margin-bottom:0}.hero:after{height:60px}.home-feature-grid{margin-top:0}.home-leaderboard-panel{padding:16px 12px}.home-table-head{display:none}.home-rank-row{grid-template-columns:28px 30px minmax(0,1fr) 58px;gap:6px;padding:9px 5px}.home-mini-stat{display:none!important}.home-rank-row .avatar{width:29px;height:29px}.home-rank-row .person-meta b{font-size:11px}.home-rank-score{font-size:17px}.home-leaderboard-panel .panel-heading h3{font-size:26px}.home-overview-panel h3{font-size:24px}}
+
+/* SERVE HOUSE — RETRO SPORT / VINTAGE TENNIS ART DIRECTION */
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap');
+:root{
+ --bg:#e9e1cc;--surface:#f7f1df;--surface2:#e6dcc2;--text:#1c2d25;--muted:#777766;
+ --line:#c9bea4;--forest:#173b30;--forest2:#244c3d;--sage:#9aa58a;--gold:#d4df55;
+ --radius:5px;--shadow:0 7px 0 rgba(50,58,39,.07),0 16px 34px rgba(43,48,34,.09)
+}
+html,body{background:var(--bg)!important;color:var(--text)!important;font-family:'DM Sans',sans-serif!important}
+body{background-image:radial-gradient(rgba(74,69,48,.12) .55px,transparent .55px)!important;background-size:5px 5px!important}
+.app-shell{max-width:1560px;padding:0 30px 112px}
+.topbar{background:#173b30!important;color:#f7f1df!important;border:2px solid #102b23!important;border-radius:5px!important;box-shadow:0 5px 0 #b9ad91!important}
+.brand,.brand b,.brand small,.top-actions{color:#f7f1df!important}
+.brand b{font:700 21px 'Oswald',sans-serif!important;letter-spacing:2.5px!important}
+.brand small{font:500 9px 'DM Mono',monospace!important;letter-spacing:3px!important;color:#d4cbb5!important}
+.brand-logo{filter:brightness(0) invert(1)!important}
+.desktop-nav-item{color:#e8e0cb!important;font-family:'DM Mono',monospace!important;text-transform:uppercase;letter-spacing:1px}
+.desktop-nav-item.active{color:#d4df55!important;border-color:#d4df55!important}
+.auth-top-btn,.icon-btn{font-family:'DM Sans',sans-serif!important;border-radius:4px!important}
+#adminNavBtn{background:#d4df55!important;color:#173b30!important;border-color:#d4df55!important}
+.main-content{padding-top:24px}
+.hero{min-height:470px!important;border:2px solid #173b30!important;border-radius:5px!important;padding:54px 6%!important;background:linear-gradient(90deg,rgba(15,43,34,.94) 0%,rgba(15,43,34,.78) 38%,rgba(15,43,34,.13) 100%),url('serve-house-community-hero.png') center 48%/cover no-repeat!important;box-shadow:var(--shadow)!important}
+.hero .eyebrow{font:500 12px 'DM Mono',monospace!important;letter-spacing:7px!important;color:#d4df8a!important}
+.hero h1{font:700 clamp(64px,8.5vw,122px)/.88 'Oswald',sans-serif!important;letter-spacing:-2px!important;text-transform:uppercase!important;color:#f7f1df!important}
+.hero h1 em{font-style:normal!important;color:#d4df55!important}
+.hero-tagline{font:500 10px 'DM Mono',monospace!important;letter-spacing:2px!important;color:#f7f1df!important}
+.hero-ball{display:none!important}
+.home-feature-grid{gap:14px!important;align-items:stretch}
+.panel,.stat-card,.player-card,.session-card,.profile-stat,.admin-panel,.admin-tab,.admin-manage-row,.admin-player-manage-row{border:1.5px solid var(--line)!important;border-radius:5px!important;background:var(--surface)!important;box-shadow:var(--shadow)!important}
+.panel{padding:25px!important}
+.panel-heading h3,.panel h3,.home-recent-heading h2,.section-heading h2,.page-intro h1,.admin-page-intro h1{font-family:'Oswald',sans-serif!important;font-weight:700!important;letter-spacing:-.4px!important}
+.panel-heading h3,.panel h3{font-size:29px!important}
+.eyebrow,.page-intro .eyebrow{font:500 10px 'DM Mono',monospace!important;letter-spacing:2.5px!important;color:#78805b!important}
+.home-overview-panel{background:#173b30!important;color:#f7f1df!important;border:2px solid #102b23!important;border-radius:5px!important;box-shadow:var(--shadow)!important}
+.home-overview-panel h3{font:700 30px 'Oswald',sans-serif!important;color:#f7f1df!important}
+.home-overview-panel .eyebrow{color:#d4df8a!important}
+.home-overview-grid>div,.home-overview-grid .stat-card{background:#214b3d!important;border:1px solid #6e8872!important;border-radius:4px!important;color:#f7f1df!important}
+.home-overview-grid strong{font:700 40px 'Oswald',sans-serif!important;color:#d4df55!important}
+.home-overview-note{color:#d8d0bd!important}
+.home-leaderboard-panel{background:#f7f1df!important}
+.home-table-head,.standing-table thead{font:500 9px 'DM Mono',monospace!important;letter-spacing:1px!important;color:#6f715f!important}
+.home-leaderboard-row,.rank-row,.session-row{border-color:#d8ceb7!important}
+.rank-num,.standing-rank{font-family:'DM Mono',monospace!important}
+.rank-value,.points-cell,.mini-stats b,.stat-card strong,.profile-stat strong{font-family:'Oswald',sans-serif!important;font-weight:700!important}
+.rank-row{border-top:1px solid #d8ceb7!important}
+.avatar{background:#e6e4d2!important;border:1px solid #b9bea8!important;color:#173b30!important;font-family:'DM Mono',monospace!important;font-weight:500!important}
+.primary-btn,.secondary-btn,.danger-btn,.text-btn,.home-see-all,.session-card button,.admin-dashboard-card,.admin-tab{font-family:'DM Sans',sans-serif!important;font-weight:800!important;letter-spacing:.2px!important;border-radius:4px!important}
+.primary-btn{background:#173b30!important;color:#f7f1df!important;border:1px solid #173b30!important;box-shadow:0 3px 0 #0d2b22!important}
+.secondary-btn{background:#e4dfcb!important;color:#173b30!important;border:1px solid #bdb397!important}
+.danger-btn,.admin-danger-btn{border-radius:4px!important}
+.text-btn,.home-see-all{color:#526b48!important}
+.home-recent-heading{margin-top:38px!important}
+.home-recent-heading h2{font-size:31px!important;color:#173b30!important}
+.home-session-cards .session-card{background:#173b30!important;color:#f7f1df!important;border-color:#173b30!important;overflow:hidden}
+.home-session-cards .session-card h3,.home-session-cards .session-card b{color:#f7f1df!important}
+.home-session-cards .session-card p,.home-session-cards .session-card small{color:#e1d9c5!important}
+.page-intro{padding:34px 0 22px!important}
+.page-intro h1{font:700 clamp(48px,7vw,82px)/.96 'Oswald',sans-serif!important;text-transform:uppercase!important;color:#173b30!important;letter-spacing:-1px!important}
+.page-intro>p:last-child{font:500 13px 'DM Sans',sans-serif!important;color:#777766!important}
+.searchbox,.admin-list-search,.toolbar select{background:#f7f1df!important;border:1.5px solid #c9bea4!important;border-radius:4px!important}
+.player-card h3,.session-card h3,.profile-hero h1{font-family:'Oswald',sans-serif!important}
+.player-card p,.session-card p,.muted{font-family:'DM Sans',sans-serif!important}
+.standing-panel,.standing-overview{border-radius:5px!important}
+.standing-table{border-collapse:collapse!important;width:100%!important}
+.standing-table th{font:500 9px 'DM Mono',monospace!important;letter-spacing:.8px!important;text-transform:uppercase!important;white-space:nowrap!important;padding:13px 8px!important}
+.standing-table td{font:600 12px 'DM Sans',sans-serif!important;padding:14px 8px!important;border-top:1px solid #d8ceb7!important;vertical-align:middle!important}
+.standing-table .standing-player{min-width:175px!important}
+.standing-table .standing-player b{font:700 14px 'DM Sans',sans-serif!important}
+.standing-rank{width:34px!important;height:34px!important;border-radius:3px!important;background:#e8e1ce!important;font:700 12px 'DM Mono',monospace!important}
+.standing-rank.top-rank{background:#d4df55!important;color:#173b30!important;box-shadow:inset 0 0 0 1px #aebc39!important}
+.standing-table tbody tr:nth-child(1) .standing-rank{background:#d5b96d!important;color:#342b16!important}
+.standing-table tbody tr:nth-child(2) .standing-rank{background:#b8bdb0!important;color:#24342c!important}
+.standing-table tbody tr:nth-child(3) .standing-rank{background:#bd8b68!important;color:#fff8e8!important}
+.standing-table tbody tr:nth-child(-n+3){background:rgba(226,218,192,.42)!important}
+.standing-table .points-cell{font:700 22px 'Oswald',sans-serif!important;color:#173b30!important}
+.standing-table .points-cell small{font:500 9px 'DM Mono',monospace!important}
+.stat-card strong{font:700 39px 'Oswald',sans-serif!important}
+.profile-hero{border-radius:5px!important;background:#173b30!important}
+.admin-dashboard-card{background:#f7f1df!important;border:1.5px solid #c9bea4!important;box-shadow:var(--shadow)!important}
+.admin-dashboard-card b{font:700 23px 'Oswald',sans-serif!important}
+.admin-tab{background:#f7f1df!important}
+.admin-tab.active{background:#173b30!important;color:#f7f1df!important;border-color:#173b30!important}
+.admin-form-grid input,.admin-form-grid select,.admin-date-time input,.admin-player-picker select,.admin-new-player input,.admin-stat,.admin-player-edit-grid input{background:#fffaf0!important;border:1.5px solid #c9bea4!important;border-radius:4px!important;font-family:'DM Sans',sans-serif!important}
+.admin-player-picker{background:#eee7d4!important;border:1px solid #d0c4a8!important;border-radius:4px!important}
+.admin-player-row{background:#fffaf0!important;border:1px solid #d2c7ad!important;border-radius:4px!important}
+.bottom-nav{background:rgba(247,241,223,.97)!important;border:1px solid #c9bea4!important;border-radius:5px 5px 0 0!important;box-shadow:0 -5px 24px rgba(40,44,32,.12)!important}
+.nav-item{font-family:'DM Mono',monospace!important;text-transform:uppercase!important;letter-spacing:.5px!important}
+.nav-item.active{color:#173b30!important}
+button,input,select,textarea{font-family:'DM Sans',sans-serif!important}
+@media(max-width:760px){
+ .app-shell{padding:0 12px 100px!important}
+ .topbar{height:68px!important;padding:0 12px!important;border-radius:0 0 4px 4px!important}
+ .brand-logo{width:42px!important;height:42px!important}
+ .brand b{font-size:17px!important;letter-spacing:1.6px!important}
+ .top-label{display:none!important}
+ .hero{min-height:390px!important;padding:32px 22px!important;background-position:58% center!important}
+ .hero h1{font-size:clamp(54px,13vw,82px)!important;line-height:.92!important}
+ .hero .eyebrow{letter-spacing:4px!important;font-size:10px!important}
+ .hero-tagline{font-size:8px!important;letter-spacing:1.1px!important;line-height:1.7!important;max-width:260px}
+ .home-feature-grid{grid-template-columns:1fr!important}
+ .home-overview-panel{order:2}
+ .home-table-head{font-size:8px!important}
+ .home-leaderboard-panel{overflow-x:auto!important}
+ .home-session-cards{grid-template-columns:1fr!important}
+ .admin-tabs{grid-template-columns:1fr!important}
+ .standing-table{min-width:680px!important}
+ .standing-panel{overflow-x:auto!important}
+ .page-intro h1{font-size:48px!important}
+}
