@@ -1,18 +1,11 @@
 {
   "name": "Serve House Player Hub",
   "short_name": "Serve House",
-  "description": "Your Tennis Journey, Recorded.",
+  "description": "Play. Connect. Elevate. Your tennis journey, recorded.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#101827",
+  "background_color": "#f4f0e8",
+  "theme_color": "#173027",
   "orientation": "portrait",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
