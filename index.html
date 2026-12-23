@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Serve House Player Hub — Your Tennis Journey, Recorded.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Serve House Player Hub</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" data-nav="home" aria-label="Serve House Home">
+        <span class="brand-mark">SH</span>
+        <span><b>SERVE HOUSE</b><small>PLAYER HUB</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-dot"></span><span class="top-label">COMMUNITY RECORD</span>
+        <button class="icon-btn" id="installBtn" hidden title="Install app">＋</button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">YOUR TENNIS JOURNEY, RECORDED.</p>
+            <h1>Every match<br><em>has a story.</em></h1>
+            <p class="hero-copy">Satu tempat untuk melihat perjalanan, statistik, dan cerita permainan komunitas Serve House.</p>
+            <button class="primary-btn" data-nav="players">Explore players <span>↗</span></button>
+          </div>
+          <div class="hero-ball" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">THE COMMUNITY</p><h2>Serve House in numbers</h2></div><span class="subtle">ALL TIME</span></div>
+        <div class="stat-grid" id="communityStats"></div>
+        <div class="content-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">LEADERBOARD</p><h3>Most wins</h3></div><button class="text-btn" data-nav="players">See all ↗</button></div>
+            <div id="homeLeaderboard"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h3>Recent sessions</h3></div><button class="text-btn" data-nav="sessions">All sessions ↗</button></div>
+            <div id="homeSessions"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-players">
+        <div class="page-intro"><p class="eyebrow">THE ROSTER</p><h1>Players<span class="accent">.</span></h1><p>Kenali pemain dan lihat catatan perjalanan mereka di Serve House.</p></div>
+        <div class="toolbar"><label class="searchbox">⌕ <input id="playerSearch" placeholder="Cari nama pemain..." autocomplete="off"></label><span class="subtle" id="playerCount"></span></div>
+        <div class="player-grid" id="playerGrid"></div>
+      </section>
+
+      <section class="page" id="page-sessions">
+        <div class="page-intro"><p class="eyebrow">THE ARCHIVE</p><h1>Sessions<span class="accent">.</span></h1><p>Arsip sesi mabar dan standing setiap permainan.</p></div>
+        <div class="session-list" id="sessionList"></div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div id="profileContent"></div>
+      </section>
+
+
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-nav="home"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-nav="players"><span>♙</span><small>Players</small></button>
+      <button class="nav-item" data-nav="sessions"><span>▦</span><small>Sessions</small></button>
+      <button class="nav-item" data-nav="profile"><span>◉</span><small>My Profile</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
