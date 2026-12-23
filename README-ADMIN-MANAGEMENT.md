@@ -29,3 +29,12 @@ The email must belong to a Google account that has already signed in to this Sup
 
 ## Security
 Every write/list RPC checks `auth.uid()` against `public.admin_users` on the server. The service-role key is never used in the browser. Do not manually delete rows from `players` for players with historical records; use the nonaktifkan action instead.
+
+
+## Admin workspace navigation (December 2026)
+The Admin Workspace is divided into three tabs:
+- Input sesi: create and publish a session recap.
+- Kelola sesi: search, edit, or delete published sessions.
+- Kelola pemain: search profiles, update names/Google account email, release claims, and activate/deactivate profiles.
+
+Search fields are available in the session and player management tabs. Switching tabs keeps the tasks separate so the admin page does not become one very long list.

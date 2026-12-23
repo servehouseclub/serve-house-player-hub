@@ -225,8 +225,13 @@ async function adminSaveSession(){
 function renderAdminManagement(){
  const host=document.querySelector('#adminSessionManageList'); if(!host)return;
  host.innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<article class="admin-manage-row"><div><b>${esc(s.name)}</b><small>${fmtDate(s.date)} · ${esc(s.venue)} · ${s.players} pemain</small></div><div class="admin-manage-actions"><button type="button" class="secondary-btn" data-edit-session="${s.id}">Edit</button><button type="button" class="admin-danger-btn" data-delete-session="${s.id}">Hapus</button></div></article>`).join('')||'<p class="admin-empty">Belum ada sesi published.</p>';
+ filterAdminList('adminSessionSearch','adminSessionManageList');
  host.querySelectorAll('[data-edit-session]').forEach(b=>b.onclick=()=>adminEditSession(b.dataset.editSession));
  host.querySelectorAll('[data-delete-session]').forEach(b=>b.onclick=()=>adminDeleteSession(b.dataset.deleteSession));
+}
+function filterAdminList(inputId,listId){
+ const q=(document.querySelector('#'+inputId)?.value||'').trim().toLowerCase();
+ document.querySelectorAll('#'+listId+' > article').forEach(row=>{row.hidden=!!q&&!row.textContent.toLowerCase().includes(q);});
 }
 function adminEditSession(id){
  const s=db.sessions.find(x=>x.id===id);if(!s)return;
@@ -252,6 +257,7 @@ async function renderAdminPlayers(){
  const {data,error}=await supabaseClient.rpc('sh_admin_list_players');
  if(error){host.innerHTML=`<p class="auth-error">${esc(error.message)}</p>`;return;}
  host.innerHTML=(data||[]).map(p=>`<article class="admin-player-manage-row" data-admin-manage-player="${p.player_id}"><div class="admin-player-edit-grid"><label>Nama pemain<input class="manage-player-name" value="${esc(p.full_name||'')}" /></label><label>Email akun Google<input class="manage-player-email" type="email" value="${esc(p.linked_email||'')}" placeholder="Kosongkan untuk melepas klaim" /></label><span class="admin-claim-state">${p.linked_email?'Terhubung':'Belum diklaim'} · ${p.is_active?'Aktif':'Nonaktif'}</span></div><div class="admin-manage-actions"><button class="secondary-btn" type="button" data-save-player="${p.player_id}">Simpan</button><button class="admin-danger-btn" type="button" data-unclaim-player="${p.player_id}">Lepas klaim</button><button class="admin-danger-btn" type="button" data-toggle-player="${p.player_id}" data-active="${p.is_active}">${p.is_active?'Nonaktifkan':'Aktifkan'}</button></div></article>`).join('')||'<p class="admin-empty">Belum ada profil pemain.</p>';
+ filterAdminList('adminPlayerSearch','adminPlayerManageList');
  host.querySelectorAll('[data-save-player]').forEach(b=>b.onclick=()=>adminUpdatePlayer(b.dataset.savePlayer));
  host.querySelectorAll('[data-unclaim-player]').forEach(b=>b.onclick=()=>adminSetPlayerEmail(b.dataset.unclaimPlayer,''));
  host.querySelectorAll('[data-toggle-player]').forEach(b=>b.onclick=()=>adminTogglePlayer(b.dataset.togglePlayer,b.dataset.active==='true'));
@@ -260,6 +266,12 @@ async function adminUpdatePlayer(id){const row=document.querySelector(`[data-adm
 async function adminSetPlayerEmail(id,email){if(!confirm('Lepas hubungan akun Google dari profil ini? Profil tetap ada dan riwayat tidak dihapus.'))return;const row=document.querySelector(`[data-admin-manage-player="${CSS.escape(id)}"]`);const name=row.querySelector('.manage-player-name').value.trim();const {error}=await supabaseClient.rpc('sh_admin_update_player',{p_player_id:id,p_full_name:name,p_email:email||null});if(error){toast('Gagal melepas klaim: '+error.message);return;}toast('Klaim berhasil dilepas.');await renderAdminPlayers();}
 async function adminTogglePlayer(id,isActive){if(!confirm(isActive?'Nonaktifkan profil ini? Riwayat sesi tetap disimpan.':'Aktifkan kembali profil ini?'))return;const {error}=await supabaseClient.rpc('sh_admin_set_player_active',{p_player_id:id,p_is_active:!isActive});if(error){toast('Gagal mengubah status: '+error.message);return;}toast('Status profil diperbarui.');await loadSupabaseData();await renderAdminPlayers();}
 
+function setAdminTab(tab){
+  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
+  document.querySelectorAll('[data-admin-panel]').forEach(p=>p.classList.toggle('active',p.dataset.adminPanel===tab));
+  if(tab==='sessions')renderAdminManagement();
+  if(tab==='players')renderAdminPlayers();
+}
 async function initAuthentication(){
   if(!supabaseConfigured()){
     document.querySelector("#accountBtn").textContent="Login setup needed";
@@ -275,6 +287,9 @@ async function initAuthentication(){
   supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0);});
   document.querySelector("#accountBtn").addEventListener("click",()=>authUser?signOut():openAuth());
   document.querySelector("#adminNavBtn").addEventListener("click",()=>{if(isAdminUser){renderAdminManagement();renderAdminPlayers();go("admin");}});
+  document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>setAdminTab(b.dataset.adminTab)));
+  document.querySelector("#adminSessionSearch").addEventListener("input",()=>filterAdminList("adminSessionSearch","adminSessionManageList"));
+  document.querySelector("#adminPlayerSearch").addEventListener("input",()=>filterAdminList("adminPlayerSearch","adminPlayerManageList"));
   document.querySelector("#adminAddSelectedPlayer").addEventListener("click",()=>{const id=document.querySelector('#adminPlayerSelect').value;const player=db.players.find(p=>p.id===id);if(player)adminAppendPlayer(player);});
   document.querySelector("#adminCreatePlayer").addEventListener("click",adminCreatePlayer);
   document.querySelector("#adminNewPlayerName").addEventListener("keydown",e=>{if(e.key==='Enter'){e.preventDefault();adminCreatePlayer();}});

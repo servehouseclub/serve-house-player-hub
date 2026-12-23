@@ -62,7 +62,13 @@
 
       <section class="page" id="page-admin">
         <div class="page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Session manager<span class="accent">.</span></h1><p>Input rekap akhir per pemain. Data baru akan tersimpan sebagai published session.</p></div>
-        <section class="panel admin-panel">
+        <nav class="admin-tabs" aria-label="Menu admin">
+          <button type="button" class="admin-tab active" data-admin-tab="entry"><span>＋</span><b>Input sesi</b><small>Buat sesi & rekap pemain</small></button>
+          <button type="button" class="admin-tab" data-admin-tab="sessions"><span>▤</span><b>Kelola sesi</b><small>Edit atau hapus sesi published</small></button>
+          <button type="button" class="admin-tab" data-admin-tab="players"><span>♙</span><b>Kelola pemain</b><small>Profil & klaim akun Google</small></button>
+        </nav>
+        <div class="admin-tab-panel active" data-admin-panel="entry">
+<section class="panel admin-panel">
           <input id="adminEditingSessionId" type="hidden" value="">
           <div class="admin-form-grid">
             <label>Nama sesi<input id="adminSessionTitle" placeholder="Contoh: Morning Rally @ Terre Arena" autocomplete="off"><small class="admin-hint">Format: <b>YYYYMMDD Nama Sesi @Venue</b><br>Contoh: 20261223 Morning Rally @Terre Arena</small></label>
@@ -78,14 +84,19 @@
           <div class="admin-save-row"><p class="admin-hint">G harus sama dengan W + L + T. Kolom statistik yang dikosongkan akan disimpan sebagai 0.</p><button class="primary-btn" id="adminSaveSession" type="button">Save & publish session ↗</button></div>
           <p id="adminMessage" class="auth-error"></p>
         </section>
-        <section class="panel admin-panel admin-management-panel">
+        </div>
+        <div class="admin-tab-panel" data-admin-panel="sessions">
+<section class="panel admin-panel admin-management-panel">
           <div class="panel-heading"><div><p class="eyebrow">SESSION CONTROL</p><h3>Edit atau hapus sesi published</h3><p class="muted">Mengedit sesi akan mengganti rekapnya. Menghapus sesi akan menghapus seluruh rekap terkait.</p></div><button class="secondary-btn" id="adminRefreshManagement" type="button">Refresh</button></div>
-          <div id="adminSessionManageList" class="admin-manage-list"></div>
+          <input class="admin-list-search" id="adminSessionSearch" type="search" placeholder="Cari nama sesi atau venue..."><div id="adminSessionManageList" class="admin-manage-list"></div>
         </section>
-        <section class="panel admin-panel admin-management-panel">
+        </div>
+        <div class="admin-tab-panel" data-admin-panel="players">
+<section class="panel admin-panel admin-management-panel">
           <div class="panel-heading"><div><p class="eyebrow">PLAYER CONTROL</p><h3>Kelola profil & klaim akun</h3><p class="muted">Ubah nama, hubungkan email Google yang benar, atau lepas klaim yang salah. Profil yang punya riwayat tidak dihapus permanen; gunakan nonaktifkan.</p></div></div>
-          <div id="adminPlayerManageList" class="admin-manage-list"></div>
+          <input class="admin-list-search" id="adminPlayerSearch" type="search" placeholder="Cari nama pemain atau email..."><div id="adminPlayerManageList" class="admin-manage-list"></div>
         </section>
+</div>
       </section>
       <section class="page" id="page-profile">
         <div id="profileContent"></div>
