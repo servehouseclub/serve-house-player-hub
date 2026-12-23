@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v4";
+const CACHE = "serve-house-v5";
 const BASE_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,10 @@ const BASE_ASSETS = [
   "./app.js",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png",
+  "./serve-house-app-icon.png",
   "./serve-house-monogram.png",
   "./serve-house-community-hero.png"
 ];

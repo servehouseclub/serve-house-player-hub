@@ -26,3 +26,7 @@ Open `http://localhost:8000`.
 - The green/red recent-form dots are transcribed from the visible screenshot; they are not a substitute for the raw PDLUP export.
 - This prototype uses browser localStorage and is not connected to Supabase or a shared database. It has no real authentication or role-based security.
 - Before treating it as the official player hub, connect a secured backend and import the original PDLUP export file (Excel/CSV) so the complete source data can be validated.
+
+
+## App icon update
+The installed app icon now uses the supplied Serve House SH monogram artwork. PWA icon assets: `icon-192.png`, `icon-512.png`, and `apple-touch-icon.png`. The service worker cache is bumped to `serve-house-v5`.
