@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png?v=8" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=24">
   <title>Serve House Player Hub</title>
 </head>
 <body>
@@ -18,6 +18,12 @@
         <img class="brand-logo" src="serve-house-monogram.png" alt="Serve House monogram">
         <span><b>SERVE HOUSE</b><small>PLAYER HUB</small></span>
       </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <button class="desktop-nav-item active" data-nav="home"><span>⌂</span><small>Home</small></button>
+        <button class="desktop-nav-item" data-nav="players"><span>♙</span><small>Players</small></button>
+        <button class="desktop-nav-item" data-nav="sessions"><span>▦</span><small>Sessions</small></button>
+        <button class="desktop-nav-item" data-nav="profile"><span>◉</span><small>My Profile</small></button>
+      </nav>
       <div class="top-actions">
         <span class="live-dot"></span><span class="top-label">COMMUNITY RECORD</span>
         <button class="auth-top-btn" id="adminNavBtn" type="button" hidden>Admin</button><button class="auth-top-btn" id="accountBtn" type="button">Sign in</button>
@@ -32,13 +38,13 @@
             <p class="eyebrow">SERVE HOUSE</p>
             <h1>ALL-TIME<br><em>STANDING</em></h1>
             <p class="hero-tagline">BUILDING COMMUNITY, ELEVATE THE GAME — TOGETHER</p>
-            <button class="primary-btn" data-nav="players">Explore leaderboard <span>↗</span></button>
           </div>
           <span class="hero-ball" aria-hidden="true"></span>
         </div>
         <div class="home-feature-grid">
           <section class="panel home-leaderboard-panel">
             <div class="panel-heading"><div><p class="eyebrow">SERVE HOUSE RANKING</p><h3>Leaderboard</h3><p class="muted">All-time community standing</p></div><button class="text-btn" data-nav="players">All-Time ↘</button></div>
+            <div class="home-table-head"><span>#</span><span>PLAYER</span><span>SESSIONS</span><span>G</span><span>W</span><span>L</span><span>T</span><span>WIN RATE</span><span>TOTAL PTS</span></div>
             <div id="homeLeaderboard"></div>
             <button class="home-see-all" data-nav="players">Lihat selengkapnya <span>→</span></button>
           </section>
@@ -64,7 +70,7 @@
       </section>
 
       <section class="page" id="page-admin">
-        <div class="page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Manage Serve House<span class="accent">.</span></h1><p>Kelola data sesi, pemain, dan operasional komunitas.</p></div>
+        <div class="page-intro admin-page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Manage Serve House<span class="accent">.</span></h1><p>Kelola data sesi, pemain, dan operasional komunitas.</p></div>
         <div class="admin-dashboard" id="adminDashboard">
           <button type="button" class="admin-dashboard-card" data-admin-open="entry"><span class="admin-card-icon">🏆</span><b>Input Sesi</b><small>Buat sesi baru dan masukkan rekap pemain.</small><span class="admin-card-arrow">↗</span></button>
           <button type="button" class="admin-dashboard-card" data-admin-open="sessions"><span class="admin-card-icon">▦</span><b>Kelola Sesi</b><small>Edit, hapus, atau lihat daftar sesi yang sudah publish.</small><span class="admin-card-arrow">↗</span></button>
@@ -148,6 +154,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=3"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

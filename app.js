@@ -24,7 +24,7 @@ function go(page) {
   if(page === "profile" && authUser && !linkedPlayerId) { openAuth(true); return; }
   currentPage=page;
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));
-  document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.nav===page));
+  document.querySelectorAll(".nav-item,.desktop-nav-item").forEach(x=>x.classList.toggle("active",x.dataset.nav===page));
   render(); window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(n){e.preventDefault();go(n.dataset.nav);}});
@@ -42,8 +42,9 @@ function renderHome() {
   ];
   document.querySelector("#communityStats").innerHTML=stats.map(x=>`<div class="home-stat-card"><span>${x[0]}</span><strong>${esc(x[1])}</strong><small>${esc(x[2])}</small></div>`).join("");
   document.querySelector("#homeSessionCount").textContent=`${db.sessions.length} published sessions · ${db.players.length} registered players`;
-  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map(p=>`<div class="home-rank-row"><span class="home-rank-num">${String(playerRank(p)).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b></div><strong class="home-rank-score">${communityPoints(p)} <small>PTS</small></strong></div>`).join("")||'<p class="footer-note">Belum ada data leaderboard.</p>';
-  document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<button class="home-session-card" type="button" data-nav="sessions"><span class="home-session-date">${fmtDate(s.date)}</span><b>${esc(s.name)}</b><small>♙ ${s.players||0} pemain · ${esc(s.venue||"Venue TBA")}</small></button>`).join("")||'<p class="footer-note">Belum ada sesi tercatat.</p>';
+  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map(p=>`<div class="home-rank-row"><span class="home-rank-num">${String(playerRank(p)).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b></div><span class="home-mini-stat">${p.sessions||0}</span><span class="home-mini-stat">${p.games||0}</span><span class="home-mini-stat">${p.wins||0}</span><span class="home-mini-stat">${p.losses||0}</span><span class="home-mini-stat">${p.draws||0}</span><span class="home-mini-stat">${rate(p)}%</span><strong class="home-rank-score">${communityPoints(p)} <small>PTS</small></strong></div>`).join("")||'<p class="footer-note">Belum ada data leaderboard.</p>';
+  document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<button class="home-session-card" type="button" data-session="${s.id}"><span class="home-session-date">${fmtDate(s.date)}</span><b>${esc(s.name)}</b><small>♙ ${s.players||0} pemain · ${esc(s.venue||"Venue TBA")}</small></button>`).join("")||'<p class="footer-note">Belum ada sesi tercatat.</p>';
+  document.querySelectorAll('.home-session-card[data-session]').forEach(b=>b.addEventListener('click',()=>showSession(b.dataset.session)));
 }
 
 function renderPlayers() {
