@@ -148,3 +148,8 @@ html, body, button, input, select, textarea, table, th, td, small, strong, b, h1
 .admin-list-search{width:100%;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fffefa;color:var(--text);font:inherit;font-size:12px}
 .admin-manage-list article[hidden]{display:none!important}
 @media(max-width:640px){.admin-tabs{grid-template-columns:1fr;gap:7px}.admin-tab{padding:11px 13px}.admin-tab small{font-size:9px}}
+
+
+/* Readable page titles on the light page background; keep hero/profile titles white on dark panels. */
+.page-intro h1 { color: var(--forest) !important; }
+.page-intro h1 .accent { color: #879875 !important; }

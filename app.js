@@ -194,8 +194,9 @@ function adminAppendPlayer(player){
 }
 async function adminCreatePlayer(){
  const input=document.querySelector('#adminNewPlayerName'),name=input.value.trim();if(!name){input.focus();return;}
- const existing=db.players.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
- if(existing){adminAppendPlayer(existing);input.value='';toast('Pemain existing ditambahkan.');return;}
+ const normalized=name.trim().toLocaleLowerCase();
+ const existing=db.players.find(p=>p.name.trim().toLocaleLowerCase()===normalized);
+ if(existing){toast(`Nama pemain “${existing.name}” sudah ada. Gunakan nama lain.`);input.focus();input.select();return;}
  const {data,error}=await supabaseClient.rpc('sh_admin_add_player',{p_full_name:name});
  if(error){toast('Gagal tambah pemain: '+error.message);return;}
  await loadSupabaseData();const player=db.players.find(p=>p.id===data)||db.players.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
@@ -262,7 +263,7 @@ async function renderAdminPlayers(){
  host.querySelectorAll('[data-unclaim-player]').forEach(b=>b.onclick=()=>adminSetPlayerEmail(b.dataset.unclaimPlayer,''));
  host.querySelectorAll('[data-toggle-player]').forEach(b=>b.onclick=()=>adminTogglePlayer(b.dataset.togglePlayer,b.dataset.active==='true'));
 }
-async function adminUpdatePlayer(id){const row=document.querySelector(`[data-admin-manage-player="${CSS.escape(id)}"]`);const name=row.querySelector('.manage-player-name').value.trim(),email=row.querySelector('.manage-player-email').value.trim();if(!name){toast('Nama pemain wajib diisi.');return;}const {error}=await supabaseClient.rpc('sh_admin_update_player',{p_player_id:id,p_full_name:name,p_email:email||null});if(error){toast('Gagal menyimpan: '+error.message);return;}toast('Profil dan hubungan akun berhasil diperbarui.');await loadSupabaseData();await renderAdminPlayers();}
+async function adminUpdatePlayer(id){const row=document.querySelector(`[data-admin-manage-player="${CSS.escape(id)}"]`);const name=row.querySelector('.manage-player-name').value.trim(),email=row.querySelector('.manage-player-email').value.trim();if(!name){toast('Nama pemain wajib diisi.');return;}const duplicate=db.players.find(p=>p.id!==id&&p.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase());if(duplicate){toast(`Nama pemain “${duplicate.name}” sudah ada. Gunakan nama lain.`);row.querySelector('.manage-player-name').focus();return;}const {error}=await supabaseClient.rpc('sh_admin_update_player',{p_player_id:id,p_full_name:name,p_email:email||null});if(error){toast('Gagal menyimpan: '+(error.message||'Terjadi kesalahan.'));return;}toast('Profil dan hubungan akun berhasil diperbarui.');await loadSupabaseData();await renderAdminPlayers();}
 async function adminSetPlayerEmail(id,email){if(!confirm('Lepas hubungan akun Google dari profil ini? Profil tetap ada dan riwayat tidak dihapus.'))return;const row=document.querySelector(`[data-admin-manage-player="${CSS.escape(id)}"]`);const name=row.querySelector('.manage-player-name').value.trim();const {error}=await supabaseClient.rpc('sh_admin_update_player',{p_player_id:id,p_full_name:name,p_email:email||null});if(error){toast('Gagal melepas klaim: '+error.message);return;}toast('Klaim berhasil dilepas.');await renderAdminPlayers();}
 async function adminTogglePlayer(id,isActive){if(!confirm(isActive?'Nonaktifkan profil ini? Riwayat sesi tetap disimpan.':'Aktifkan kembali profil ini?'))return;const {error}=await supabaseClient.rpc('sh_admin_set_player_active',{p_player_id:id,p_is_active:!isActive});if(error){toast('Gagal mengubah status: '+error.message);return;}toast('Status profil diperbarui.');await loadSupabaseData();await renderAdminPlayers();}
 
