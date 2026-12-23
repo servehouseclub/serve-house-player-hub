@@ -281,3 +281,54 @@ input:focus,select:focus{border-color:#7d9b56!important;box-shadow:0 0 0 3px #d8
  .admin-save-row .primary-btn{width:100%}
  .bottom-nav{width:calc(100% - 24px);left:12px}
 }
+
+
+/* ===== Reference-led layout: bold court home + admin workspace ===== */
+.home-feature-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,.8fr);gap:16px;margin-top:18px;align-items:stretch}
+.home-leaderboard-panel{padding:24px 25px}
+.home-leaderboard-panel .panel-heading{margin-bottom:16px}
+.home-leaderboard-panel .panel-heading h3{font:800 38px/1 'Barlow Condensed',sans-serif;color:var(--forest);margin:0}
+.home-leaderboard-panel .panel-heading .muted{margin:6px 0 0;font-size:11px}
+.home-rank-row{display:grid;grid-template-columns:48px 38px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 3px;border-bottom:1px solid #dfe2d8;min-width:0}
+.home-rank-num{font:800 21px 'Barlow Condensed',sans-serif;color:#061f18}
+.home-rank-row .avatar{width:36px;height:36px}
+.home-rank-row .person-meta b{font-size:13px;color:#061f18}
+.home-rank-score{font:800 24px 'Barlow Condensed',sans-serif;color:#061f18;white-space:nowrap}
+.home-rank-score small{font:800 9px 'Manrope',sans-serif}
+.home-see-all{border:0;background:none;color:#071f19;font:800 12px 'Manrope',sans-serif;padding:17px 2px 0;cursor:pointer}
+.home-see-all span{font-size:17px;margin-left:5px}
+.home-overview-panel{border-radius:17px;padding:24px;background:linear-gradient(145deg,#00382b,#001f18);color:#f8f6ec;box-shadow:0 10px 25px #002b2228}
+.home-overview-panel>.eyebrow{color:var(--gold);margin:0 0 8px}
+.home-overview-panel h3{font:800 30px/1 'Barlow Condensed',sans-serif;margin:0 0 20px;color:#f8f6ec}
+.home-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-stat-card{min-height:118px;padding:15px;border:1px solid #ffffff55;border-radius:13px;background:#002a20}
+.home-stat-card span{display:block;color:var(--gold);font-size:9px;font-weight:900;letter-spacing:1.7px}
+.home-stat-card strong{display:block;color:#fff;font:800 36px/1.1 'Barlow Condensed',sans-serif;margin:9px 0 2px}
+.home-stat-card small{color:#e0e9e2;font-size:11px}
+.home-overview-note{color:#c6d2ca;font-size:10px;margin:16px 0 0}
+.home-recent-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 12px}
+.home-recent-heading h2{font:800 32px 'Barlow Condensed',sans-serif;color:var(--forest);margin:0}
+.home-session-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-session-card{min-height:160px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;text-align:left;padding:16px;border:0;border-radius:15px;color:#fff;background:linear-gradient(0deg,rgba(0,26,19,.94),rgba(0,26,19,.15)),url('serve-house-community-hero.png') center/cover;cursor:pointer;box-shadow:0 8px 22px #001f1922}
+.home-session-card:nth-child(2){background-position:65% center}
+.home-session-card:nth-child(3){background-position:35% center}
+.home-session-card:nth-child(4){background-position:80% center}
+.home-session-date{font-size:9px;font-weight:900;letter-spacing:1px;text-transform:uppercase;border:1px solid #ffffff80;border-radius:999px;padding:5px 8px}
+.home-session-card b{font:italic 800 23px/1.05 'Barlow Condensed',sans-serif;max-width:260px}
+.home-session-card small{font-size:10px;color:#f3f4ed}
+.admin-page-intro{padding:30px 28px 28px;margin:0 0 18px;border-radius:17px;background:linear-gradient(90deg,rgba(0,30,23,.94),rgba(0,30,23,.68)),url('serve-house-community-hero.png') center 45%/cover;color:#fff}
+.admin-page-intro .eyebrow{color:var(--gold)}
+.admin-page-intro h1{color:#fff!important;font-size:clamp(42px,6vw,70px)!important}
+.admin-page-intro h1 .accent{color:var(--gold)!important}
+.admin-page-intro>p:last-child{color:#e0e8e2}
+.admin-dashboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 20px}
+.admin-dashboard-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:155px;padding:20px;border:1px solid #d3d8cb;border-radius:15px;background:var(--surface);color:var(--forest);text-align:left;cursor:pointer;box-shadow:0 8px 24px #00271c13;transition:transform .18s,box-shadow .18s}
+.admin-dashboard-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #00271c20}
+.admin-card-icon{font-size:27px;color:var(--forest2)}
+.admin-dashboard-card b{font:800 25px 'Barlow Condensed',sans-serif}
+.admin-dashboard-card small{font-size:11px;line-height:1.5;color:#64736a;max-width:260px}
+.admin-card-arrow{position:absolute;right:16px;bottom:15px;width:27px;height:27px;display:grid;place-items:center;border:1px solid #cbd2c6;border-radius:50%;font-size:16px}
+.admin-back-dashboard{border:0;background:none;color:var(--forest);font:800 12px 'Manrope',sans-serif;padding:4px 0 15px;cursor:pointer}
+.admin-tabs[hidden],.admin-dashboard[hidden],.admin-back-dashboard[hidden]{display:none!important}
+@media(max-width:900px){.home-feature-grid{grid-template-columns:1fr}.home-session-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.home-feature-grid{gap:11px}.home-leaderboard-panel{padding:17px}.home-overview-panel{padding:18px}.home-stat-card{min-height:100px;padding:12px}.home-stat-card strong{font-size:30px}.home-session-cards{grid-template-columns:1fr 1fr;gap:8px}.home-session-card{min-height:145px;padding:12px}.home-session-card b{font-size:20px}.admin-dashboard{grid-template-columns:1fr;gap:9px}.admin-dashboard-card{min-height:116px;padding:15px}.admin-page-intro{padding:23px 18px}.home-rank-row{grid-template-columns:35px 32px minmax(0,1fr) auto;gap:7px}.home-rank-score{font-size:20px}.home-rank-row .avatar{width:31px;height:31px}.home-rank-row .person-meta b{font-size:11px}}

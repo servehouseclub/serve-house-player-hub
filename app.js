@@ -31,21 +31,19 @@ document.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(
 function render() { renderHome(); renderPlayers(); renderSessions(); renderProfile(); renderPlayerDetail(); }
 
 function renderHome() {
-  const players=db.players.length, sessions=db.sessions.length;
-  const attendance=db.sessions.reduce((n,s)=>n+(s.players||0),0);
-  const topPoints=players?Math.max(...db.players.map(communityPoints)):0;
-  const topNames=db.players.filter(p=>communityPoints(p)===topPoints).map(p=>p.name);
+  const totals=db.players.reduce((a,p)=>({games:a.games+(p.games||0),wins:a.wins+(p.wins||0),losses:a.losses+(p.losses||0),ties:a.ties+(p.draws||p.ties||0)}),{games:0,wins:0,losses:0,ties:0});
+  const decided=totals.wins+totals.losses+totals.ties;
+  const winRate=decided?(totals.wins/decided*100).toFixed(1):"0.0";
   const stats=[
-    ["PLAYERS",players,"players in Serve House records"],
-    ["SESSIONS",sessions,"published mabar sessions"],
-    ["ATTENDANCE",attendance,"player-session records"],
-    ["TOP ALL-TIME",`${topPoints} pts`,topNames.join(", ")||"No records yet"]
+    ["GAMES",totals.games,"Total matches"],
+    ["WINS",totals.wins,"Match victories"],
+    ["LOSSES",totals.losses,"Match losses"],
+    ["WIN RATE",`${winRate}%`,"Community win rate"]
   ];
-  document.querySelector("#communityStats").innerHTML=stats.map(x=>`<div class="stat-card"><small>${x[0]}</small><strong>${esc(x[1])}</strong><span>${esc(x[2])}</span></div>`).join("");
-  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map(p=>`<div class="rank-row"><span class="rank-num">${String(playerRank(p)).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b><small>${p.sessions||0} sessions · ${p.sessionsWon||0} session wins</small></div><div class="rank-value">${communityPoints(p)}<small>POINTS</small></div></div>`).join("")||'<p class="footer-note">Belum ada data leaderboard.</p>';
-  document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(s=>`<div class="session-row"><span class="avatar">SH</span><div class="person-meta"><b>${esc(s.name)}</b><small>${fmtDate(s.date)} · ${esc(s.venue||"Venue TBA")}</small></div><span class="pill success">PUBLISHED</span></div>`).join("")||'<p class="footer-note">Belum ada sesi tercatat.</p>';
-  const heading=document.querySelector("#page-home .content-grid .panel:first-child h3"); if(heading) heading.textContent="All-Time Standing";
-  const note=document.querySelector("#page-home .section-heading .subtle"); if(note) note.textContent="ALL TIME";
+  document.querySelector("#communityStats").innerHTML=stats.map(x=>`<div class="home-stat-card"><span>${x[0]}</span><strong>${esc(x[1])}</strong><small>${esc(x[2])}</small></div>`).join("");
+  document.querySelector("#homeSessionCount").textContent=`${db.sessions.length} published sessions · ${db.players.length} registered players`;
+  document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map(p=>`<div class="home-rank-row"><span class="home-rank-num">${String(playerRank(p)).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b></div><strong class="home-rank-score">${communityPoints(p)} <small>PTS</small></strong></div>`).join("")||'<p class="footer-note">Belum ada data leaderboard.</p>';
+  document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<button class="home-session-card" type="button" data-nav="sessions"><span class="home-session-date">${fmtDate(s.date)}</span><b>${esc(s.name)}</b><small>♙ ${s.players||0} pemain · ${esc(s.venue||"Venue TBA")}</small></button>`).join("")||'<p class="footer-note">Belum ada sesi tercatat.</p>';
 }
 
 function renderPlayers() {
@@ -268,11 +266,27 @@ async function adminSetPlayerEmail(id,email){if(!confirm('Lepas hubungan akun Go
 async function adminTogglePlayer(id,isActive){if(!confirm(isActive?'Nonaktifkan profil ini? Riwayat sesi tetap disimpan.':'Aktifkan kembali profil ini?'))return;const {error}=await supabaseClient.rpc('sh_admin_set_player_active',{p_player_id:id,p_is_active:!isActive});if(error){toast('Gagal mengubah status: '+error.message);return;}toast('Status profil diperbarui.');await loadSupabaseData();await renderAdminPlayers();}
 
 function setAdminTab(tab){
+  const dashboard=document.querySelector("#adminDashboard");
+  const back=document.querySelector("#adminBackDashboard");
+  const tabs=document.querySelector(".admin-tabs");
+  if(dashboard)dashboard.hidden=true;
+  if(back)back.hidden=false;
+  if(tabs)tabs.hidden=false;
   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
   document.querySelectorAll('[data-admin-panel]').forEach(p=>p.classList.toggle('active',p.dataset.adminPanel===tab));
   if(tab==='sessions')renderAdminManagement();
   if(tab==='players')renderAdminPlayers();
 }
+function showAdminDashboard(){
+  const dashboard=document.querySelector("#adminDashboard");
+  const back=document.querySelector("#adminBackDashboard");
+  const tabs=document.querySelector(".admin-tabs");
+  if(dashboard)dashboard.hidden=false;
+  if(back)back.hidden=true;
+  if(tabs)tabs.hidden=true;
+  document.querySelectorAll('[data-admin-panel]').forEach(p=>p.classList.remove('active'));
+}
+
 async function initAuthentication(){
   if(!supabaseConfigured()){
     document.querySelector("#accountBtn").textContent="Login setup needed";
@@ -287,8 +301,10 @@ async function initAuthentication(){
   const {data:{session}}=await supabaseClient.auth.getSession(); await applySession(session);
   supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0);});
   document.querySelector("#accountBtn").addEventListener("click",()=>authUser?signOut():openAuth());
-  document.querySelector("#adminNavBtn").addEventListener("click",()=>{if(isAdminUser){renderAdminManagement();renderAdminPlayers();go("admin");}});
+  document.querySelector("#adminNavBtn").addEventListener("click",()=>{if(isAdminUser){showAdminDashboard();go("admin");}});
   document.querySelectorAll("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>setAdminTab(b.dataset.adminTab)));
+  document.querySelectorAll("[data-admin-open]").forEach(b=>b.addEventListener("click",()=>setAdminTab(b.dataset.adminOpen)));
+  document.querySelector("#adminBackDashboard")?.addEventListener("click",showAdminDashboard);
   document.querySelector("#adminSessionSearch").addEventListener("input",()=>filterAdminList("adminSessionSearch","adminSessionManageList"));
   document.querySelector("#adminPlayerSearch").addEventListener("input",()=>filterAdminList("adminPlayerSearch","adminPlayerManageList"));
   document.querySelector("#adminAddSelectedPlayer").addEventListener("click",()=>{const id=document.querySelector('#adminPlayerSelect').value;const player=db.players.find(p=>p.id===id);if(player)adminAppendPlayer(player);});

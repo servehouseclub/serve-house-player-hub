@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png?v=8" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=8">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
   <title>Serve House Player Hub</title>
 </head>
 <body>
@@ -36,18 +36,20 @@
           </div>
           <span class="hero-ball" aria-hidden="true"></span>
         </div>
-        <div class="section-heading"><div><p class="eyebrow">THE COMMUNITY</p><h2>The club, in numbers</h2></div><span class="subtle">ALL TIME</span></div>
-        <div class="stat-grid" id="communityStats"></div>
-        <div class="content-grid">
-          <section class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">LEADERBOARD</p><h3>Community leaderboard</h3></div><button class="text-btn" data-nav="players">See all ↗</button></div>
+        <div class="home-feature-grid">
+          <section class="panel home-leaderboard-panel">
+            <div class="panel-heading"><div><p class="eyebrow">SERVE HOUSE RANKING</p><h3>Leaderboard</h3><p class="muted">All-time community standing</p></div><button class="text-btn" data-nav="players">All-Time ↘</button></div>
             <div id="homeLeaderboard"></div>
+            <button class="home-see-all" data-nav="players">Lihat selengkapnya <span>→</span></button>
           </section>
-          <section class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h3>Latest gathering</h3></div><button class="text-btn" data-nav="sessions">All sessions ↗</button></div>
-            <div id="homeSessions"></div>
-          </section>
+          <aside class="home-overview-panel">
+            <p class="eyebrow">COMMUNITY OVERVIEW</p><h3>Historical match stats</h3>
+            <div class="home-overview-grid" id="communityStats"></div>
+            <p class="home-overview-note" id="homeSessionCount"></p>
+          </aside>
         </div>
+        <div class="home-recent-heading"><h2>Recent Sessions</h2><button class="text-btn" data-nav="sessions">Lihat semua sesi →</button></div>
+        <div class="home-session-cards" id="homeSessions"></div>
       </section>
 
       <section class="page" id="page-players">
@@ -62,8 +64,14 @@
       </section>
 
       <section class="page" id="page-admin">
-        <div class="page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Session manager<span class="accent">.</span></h1><p>Input rekap akhir per pemain. Data baru akan tersimpan sebagai published session.</p></div>
-        <nav class="admin-tabs" aria-label="Menu admin">
+        <div class="page-intro"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Manage Serve House<span class="accent">.</span></h1><p>Kelola data sesi, pemain, dan operasional komunitas.</p></div>
+        <div class="admin-dashboard" id="adminDashboard">
+          <button type="button" class="admin-dashboard-card" data-admin-open="entry"><span class="admin-card-icon">🏆</span><b>Input Sesi</b><small>Buat sesi baru dan masukkan rekap pemain.</small><span class="admin-card-arrow">↗</span></button>
+          <button type="button" class="admin-dashboard-card" data-admin-open="sessions"><span class="admin-card-icon">▦</span><b>Kelola Sesi</b><small>Edit, hapus, atau lihat daftar sesi yang sudah publish.</small><span class="admin-card-arrow">↗</span></button>
+          <button type="button" class="admin-dashboard-card" data-admin-open="players"><span class="admin-card-icon">♙</span><b>Kelola Pemain</b><small>Atur profil pemain, klaim akun, dan perbaiki data.</small><span class="admin-card-arrow">↗</span></button>
+        </div>
+        <button type="button" class="admin-back-dashboard" id="adminBackDashboard" hidden>← Kembali ke Admin Workspace</button>
+        <nav class="admin-tabs" aria-label="Menu admin" hidden>
           <button type="button" class="admin-tab active" data-admin-tab="entry"><span>＋</span><b>Input sesi</b><small>Buat sesi & rekap pemain</small></button>
           <button type="button" class="admin-tab" data-admin-tab="sessions"><span>▤</span><b>Kelola sesi</b><small>Edit atau hapus sesi published</small></button>
           <button type="button" class="admin-tab" data-admin-tab="players"><span>♙</span><b>Kelola pemain</b><small>Profil & klaim akun Google</small></button>
@@ -140,6 +148,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=3"></script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

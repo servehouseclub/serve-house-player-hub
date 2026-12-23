@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v15-bold-court-redesign";
+const CACHE = "serve-house-v16-reference-layout";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
