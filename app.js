@@ -36,6 +36,14 @@ window.addEventListener("popstate",()=>{const page=(location.hash||"#home").slic
 document.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(n){e.preventDefault();go(n.dataset.nav);}});
 function render() { renderHome(); renderPlayers(); renderSessions(); renderProfile(); renderPlayerDetail(); if(currentPage==='matchmaker')tmPickerRender(); }
 
+function sessionVenueImage(venue) {
+  const v=String(venue||"").toLowerCase();
+  if(v.includes("terre")) return "venue-terre-arena.webp";
+  if(v.includes("rekket")) return "venue-rekket-space.webp";
+  if(v.includes("seiss")) return "venue-seiss-tennis-club.webp";
+  return "serve-house-court-hero.png";
+}
+
 function renderHome() {
   const totals=db.players.reduce((a,p)=>({games:a.games+(p.games||0),wins:a.wins+(p.wins||0),losses:a.losses+(p.losses||0),ties:a.ties+(p.draws||p.ties||0)}),{games:0,wins:0,losses:0,ties:0});
   const decided=totals.wins+totals.losses+totals.ties;
@@ -49,7 +57,7 @@ function renderHome() {
   document.querySelector("#communityStats").innerHTML=stats.map(x=>`<div class="home-stat-card"><span>${x[0]}</span><strong>${esc(x[1])}</strong><small>${esc(x[2])}</small></div>`).join("");
   document.querySelector("#homeSessionCount").textContent=`${db.sessions.length} published sessions · ${db.players.length} registered players`;
   document.querySelector("#homeLeaderboard").innerHTML=sortedPlayers().slice(0,5).map(p=>`<div class="home-rank-row ${playerRank(p)===1?"rank-gold":playerRank(p)===2?"rank-silver":playerRank(p)===3?"rank-bronze":""}"><span class="home-rank-num">${String(playerRank(p)).padStart(2,"0")}</span><span class="avatar">${initials(p.name)}</span><div class="person-meta"><b>${esc(p.name)}</b></div><span class="home-mini-stat">${p.sessions||0}</span><span class="home-mini-stat">${p.games||0}</span><span class="home-mini-stat">${p.wins||0}</span><span class="home-mini-stat">${p.losses||0}</span><span class="home-mini-stat">${p.draws||0}</span><span class="home-mini-stat">${rate(p)}%</span><strong class="home-rank-score">${communityPoints(p)} <small>PTS</small></strong></div>`).join("")||'<p class="footer-note">Belum ada data leaderboard.</p>';
-  document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<button class="home-session-card" type="button" data-session="${s.id}"><span class="home-session-date">${fmtDate(s.date)}</span><b>${esc(s.name)}</b><small>♙ ${s.players||0} pemain · ${esc(s.venue||"Venue TBA")}</small></button>`).join("")||'<p class="footer-note">Belum ada sesi tercatat.</p>';
+  document.querySelector("#homeSessions").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<button class="home-session-card" type="button" data-session="${s.id}" style="--session-photo:url('${sessionVenueImage(s.venue)}')"><span class="home-session-date">${fmtDate(s.date)}</span><b>${esc(s.name)}</b><small>♙ ${s.players||0} pemain · ${esc(s.venue||"Venue TBA")}</small></button>`).join("")||'<p class="footer-note">Belum ada sesi tercatat.</p>';
   document.querySelectorAll('.home-session-card[data-session]').forEach(b=>b.addEventListener('click',()=>showSession(b.dataset.session)));
 }
 

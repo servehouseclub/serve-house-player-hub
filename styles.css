@@ -521,3 +521,6 @@ html{scroll-behavior:auto}
 .bottom-nav .nav-item small{font-size:clamp(8px,2.5vw,10px)!important;letter-spacing:.1px!important;line-height:1.2!important}
 @media(min-width:901px){.bottom-nav{display:none!important}}
 @media(max-width:900px){.bottom-nav{display:grid!important}.app-shell{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}}
+
+/* Venue-specific recent session photography */
+.home-session-card{background-image:linear-gradient(0deg,rgba(0,26,19,.92),rgba(0,26,19,.12)),var(--session-photo,url('serve-house-court-hero.png'))!important;background-size:cover!important;background-position:center!important}

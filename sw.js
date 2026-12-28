@@ -1,10 +1,11 @@
-const CACHE = "serve-house-v18-matchmaker-phase1";
+const CACHE = "serve-house-v19-venue-backgrounds";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
   "./icon-512.png", "./apple-touch-icon.png",
   "./serve-house-app-icon.png", "./serve-house-monogram.png",
-  "./serve-house-community-hero.png"
+  "./serve-house-community-hero.png",
+  "./venue-terre-arena.webp", "./venue-rekket-space.webp", "./venue-seiss-tennis-club.webp"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(BASE_ASSETS)).then(() => self.skipWaiting()));
