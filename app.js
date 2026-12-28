@@ -73,7 +73,7 @@ function renderPlayers() {
 }
 
 function renderSessions() {
-  document.querySelector("#sessionList").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<article class="session-card"><div><span class="pill success">PUBLISHED</span><h3 style="margin-top:9px">${esc(s.name)}</h3><p>${fmtDate(s.date)} · ${esc(s.venue||"Venue TBA")}</p><p style="margin-top:6px">${s.players} players · historical standings</p><p style="margin-top:4px;color:var(--muted);font-size:13px">Session leader${s.leaders.length>1?'s':''}: ${esc(s.leaders.join(" & "))}</p></div><button data-session="${s.id}">View standing ↗</button></article>`).join("")||'<div class="empty">Belum ada sesi.</div>';
+  document.querySelector("#sessionList").innerHTML=db.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<article class="session-card" style="--session-photo:url('${sessionVenueImage(s.venue)}')"><div class="session-card-content"><span class="pill success">PUBLISHED</span><h3>${esc(s.name)}</h3><p>${fmtDate(s.date)} · ${esc(s.venue||"Venue TBA")}</p><p class="session-card-meta">${s.players} players · historical standings</p><p class="session-card-leader">Session leader${s.leaders.length>1?'s':''}: ${esc(s.leaders.join(" & "))}</p></div><button data-session="${s.id}">View standing ↗</button></article>`).join("")||'<div class="empty">Belum ada sesi.</div>';
   document.querySelectorAll("[data-session]").forEach(btn=>btn.onclick=()=>showSession(btn.dataset.session));
 }
 
