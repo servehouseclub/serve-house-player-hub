@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v20-venue-session-cards";
+const CACHE = "serve-house-v12-leaderboard-priority";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",
