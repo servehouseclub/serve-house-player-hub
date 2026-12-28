@@ -22,7 +22,7 @@ function toast(msg) { const el=document.querySelector("#toast"); if(!el)return; 
 function go(page, options={}) {
   if(page === "profile" && !authUser) { openAuth(); return; }
   if(page === "profile" && authUser && !linkedPlayerId) { openAuth(true); return; }
-  const validPages=["home","players","sessions","admin","matchmaker","profile","player-detail","session-detail"];
+  const validPages=["home","players","sessions","admin","profile","player-detail","session-detail"];
   if(!validPages.includes(page)) page="home";
   currentPage=page;
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));

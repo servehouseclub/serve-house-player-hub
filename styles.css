@@ -511,3 +511,13 @@ button,input,select,textarea{font-family:'DM Sans',sans-serif!important}
 .page{display:none!important;min-height:calc(100vh - 190px)}
 .page.active{display:block!important}
 html{scroll-behavior:auto}
+
+
+/* Navigation cleanup v2: four evenly sized destinations; Matchmaker temporarily disabled. */
+.page#page-matchmaker{display:none!important}
+.bottom-nav{box-sizing:border-box!important;width:min(calc(100% - 24px),620px)!important;max-width:620px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:stretch!important;align-items:center!important;gap:2px!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;overflow:hidden!important}
+.bottom-nav .nav-item{box-sizing:border-box!important;display:grid!important;place-items:center!important;align-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:none!important;padding:7px 2px!important;margin:0!important;white-space:nowrap!important}
+.bottom-nav .nav-item span{font-size:19px!important;line-height:1.15!important}
+.bottom-nav .nav-item small{font-size:clamp(8px,2.5vw,10px)!important;letter-spacing:.1px!important;line-height:1.2!important}
+@media(min-width:901px){.bottom-nav{display:none!important}}
+@media(max-width:900px){.bottom-nav{display:grid!important}.app-shell{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}}
