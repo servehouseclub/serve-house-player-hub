@@ -19,14 +19,20 @@ function playerRank(player) {
 }
 function fmtDate(d) { if(!d)return "Date not set"; const dt=/^\d{4}-\d{2}-\d{2}$/.test(d)?new Date(d+"T00:00:00"):new Date(d); return Number.isNaN(dt.getTime())?"Date not set":dt.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); }
 function toast(msg) { const el=document.querySelector("#toast"); if(!el)return; el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2400); }
-function go(page) {
+function go(page, options={}) {
   if(page === "profile" && !authUser) { openAuth(); return; }
   if(page === "profile" && authUser && !linkedPlayerId) { openAuth(true); return; }
+  const validPages=["home","players","sessions","admin","matchmaker","profile","player-detail","session-detail"];
+  if(!validPages.includes(page)) page="home";
   currentPage=page;
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));
-  document.querySelectorAll(".nav-item,.desktop-nav-item").forEach(x=>x.classList.toggle("active",x.dataset.nav===page));
-  render(); window.scrollTo({top:0,behavior:"smooth"});
+  const navPage=["player-detail"].includes(page)?"players":(["session-detail"].includes(page)?"sessions":page);
+  document.querySelectorAll(".nav-item,.desktop-nav-item").forEach(x=>x.classList.toggle("active",x.dataset.nav===navPage));
+  if(!options.fromHistory && location.hash!=="#"+page) history.pushState({page},"","#"+page);
+  render();
+  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
+window.addEventListener("popstate",()=>{const page=(location.hash||"#home").slice(1);go(page,{fromHistory:true});});
 document.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(n){e.preventDefault();go(n.dataset.nav);}});
 function render() { renderHome(); renderPlayers(); renderSessions(); renderProfile(); renderPlayerDetail(); if(currentPage==='matchmaker')tmPickerRender(); }
 
@@ -415,3 +421,5 @@ async function applySession(session){
 }
 async function signOut(){await supabaseClient.auth.signOut();go("home");toast("Signed out.");}
 initAuthentication();
+const initialPage=(location.hash||"#home").slice(1);
+if(initialPage && initialPage!=="home") go(initialPage,{fromHistory:true});
