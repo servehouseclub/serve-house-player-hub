@@ -1,4 +1,4 @@
-const CACHE = "serve-house-v18-player-profile";
+const CACHE = "serve-house-v18-matchmaker-phase1";
 const BASE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png",

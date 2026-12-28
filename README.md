@@ -63,3 +63,6 @@ Upload all files including `supabase-config.js` and `supabase-setup.sql` to the 
 - `claim_player_profile()` is the only permitted way to create claims. Database uniqueness constraints prevent duplicate claims even if two people click simultaneously.
 - Instant claiming cannot prove a person's real-world identity. Anyone who signs in first could claim a different person's name. For a real club deployment, use a one-time invite code or admin-assisted recovery if this risk is unacceptable.
 - The current leaderboard/statistics data remains bundled in the public static app. Do not place private contact details or secrets in the repository. Supabase currently secures account-to-player ownership, not the public recap dataset.
+
+## Matchmaker Phase 1
+See `README-MATCHMAKER-PHASE1.md`. Run `supabase-matchmaker-phase1.sql` in Supabase SQL Editor to add the tournament tables and RLS policies. This is additive and leaves existing Player Hub tables untouched.

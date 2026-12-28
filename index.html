@@ -22,6 +22,7 @@
         <button class="desktop-nav-item active" data-nav="home"><span>⌂</span><small>Home</small></button>
         <button class="desktop-nav-item" data-nav="players"><span>♙</span><small>Players</small></button>
         <button class="desktop-nav-item" data-nav="sessions"><span>▦</span><small>Sessions</small></button>
+        <button class="desktop-nav-item" data-nav="matchmaker"><span>♜</span><small>Matchmaker</small></button>
         <button class="desktop-nav-item" data-nav="profile"><span>◉</span><small>My Profile</small></button>
       </nav>
       <div class="top-actions">
@@ -113,6 +114,27 @@
         </section>
 </div>
       </section>
+      <section class="page" id="page-matchmaker">
+        <div class="page-intro matchmaker-intro"><p class="eyebrow">SERVE HOUSE TOURNAMENT CENTER</p><h1>Matchmaker<span class="accent">.</span></h1><p>Build the draw. Play the round. Climb the leaderboard.</p></div>
+        <div class="tm-layout">
+          <section class="panel tm-create-panel">
+            <div class="panel-heading"><div><p class="eyebrow">NEW TOURNAMENT</p><h3>Create tournament</h3><p class="muted">Phase 1 · Americano Singles & Doubles</p></div><span class="pill success">PHASE 1</span></div>
+            <div class="tm-form-grid">
+              <label>Tournament name<input id="tmName" placeholder="Serve House Sunday Rally" maxlength="100"></label>
+              <label>Match type<select id="tmFormat"><option value="americano_doubles">Americano · Doubles</option><option value="americano_singles">Americano · Singles</option></select></label>
+              <label>Date & time<input id="tmDate" type="datetime-local"></label>
+              <label>Number of courts<input id="tmCourts" type="number" min="1" max="12" value="1"></label>
+              <label>Number of rounds<input id="tmRounds" type="number" min="1" max="20" value="5"></label>
+              <label>Scoring type<select id="tmScoring"><option value="points">Point Scoring</option><option value="normal" disabled>Normal Scoring · Coming later</option><option value="sets" disabled>Games & Sets · Coming later</option></select></label>
+              <label>Points per match<select id="tmTarget"><option>16</option><option selected>21</option><option>24</option><option>32</option><option value="0">Undefined amount</option></select></label>
+            </div>
+            <div class="tm-player-section"><div><p class="eyebrow">PLAYER ROSTER</p><h3>Choose participants</h3><p class="muted">Pilih pemain aktif. Pemain baru bisa ditambahkan dari menu Kelola Pemain.</p></div><input id="tmPlayerSearch" type="search" placeholder="Cari pemain..."><div id="tmPlayerPicker" class="tm-player-picker"></div><p class="tm-selection-count" id="tmSelectionCount">0 selected</p></div>
+            <button class="primary-btn" id="tmCreateBtn" type="button">Create tournament & generate Round 1 ↗</button><p class="auth-error" id="tmCreateMessage"></p>
+          </section>
+          <aside class="panel tm-side-panel"><p class="eyebrow">MATCHMAKER NOTES</p><h3>How it works.</h3><ol><li>Choose Singles or Doubles.</li><li>Select players, courts, rounds and target points.</li><li>Generate a balanced first round.</li><li>Enter each match score. The next round uses previous results and pairing history.</li></ol><p class="tm-note">For doubles, each player receives their team's points. For singles, each player receives their individual score. Each match must total the selected target when a fixed target is used.</p></aside>
+        </div>
+        <section class="panel tm-active-panel"><div class="panel-heading"><div><p class="eyebrow">TOURNAMENT BOARD</p><h3>Active tournaments</h3></div><button class="secondary-btn" id="tmRefresh" type="button">Refresh</button></div><div id="tmTournamentList" class="tm-tournament-list"><p class="muted">Login to load tournaments.</p></div></section>
+      </section>
       <section class="page" id="page-profile">
         <div id="profileContent"></div>
       </section>
@@ -131,6 +153,7 @@
       <button class="nav-item active" data-nav="home"><span>⌂</span><small>Home</small></button>
       <button class="nav-item" data-nav="players"><span>♙</span><small>Players</small></button>
       <button class="nav-item" data-nav="sessions"><span>▦</span><small>Sessions</small></button>
+      <button class="nav-item" data-nav="matchmaker"><span>♜</span><small>Matchmaker</small></button>
       <button class="nav-item" data-nav="profile"><span>◉</span><small>My Profile</small></button>
     </nav>
   </div>
