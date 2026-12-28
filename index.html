@@ -126,7 +126,7 @@
               <label>Number of courts<input id="tmCourts" type="number" min="1" max="12" value="1"></label>
               <label>Number of rounds<input id="tmRounds" type="number" min="1" max="20" value="5"></label>
               <label>Scoring type<select id="tmScoring"><option value="points">Point Scoring</option><option value="normal" disabled>Normal Scoring · Coming later</option><option value="sets" disabled>Games & Sets · Coming later</option></select></label>
-              <label>Points per match<select id="tmTarget"><option>16</option><option selected>21</option><option>24</option><option>32</option><option value="0">Undefined amount</option></select></label>
+              <div class="tm-scoring-note"><strong>Free Point Scoring</strong><small>Input skor aktual setiap match. Tidak ada total poin wajib per match.</small></div>
             </div>
             <div class="tm-player-section"><div><p class="eyebrow">PLAYER ROSTER</p><h3>Choose participants</h3><p class="muted">Pilih pemain aktif. Pemain baru bisa ditambahkan dari menu Kelola Pemain.</p></div><input id="tmPlayerSearch" type="search" placeholder="Cari pemain..."><div id="tmPlayerPicker" class="tm-player-picker"></div><p class="tm-selection-count" id="tmSelectionCount">0 selected</p></div>
             <button class="primary-btn" id="tmCreateBtn" type="button">Create tournament & generate Round 1 ↗</button><p class="auth-error" id="tmCreateMessage"></p>

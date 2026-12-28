@@ -122,3 +122,13 @@ drop trigger if exists sh_tm_unique_player_per_round on public.sh_tm_match_playe
 create trigger sh_tm_unique_player_per_round
 before insert or update of match_id, player_id on public.sh_tm_match_players
 for each row execute function public.sh_tm_prevent_duplicate_round_player();
+
+
+-- Correct Mexicano scoring: no fixed total points per match.
+-- Scores are independent actual values (e.g. 1-3, 7-5, 0-0).
+alter table public.sh_tm_tournaments
+  drop constraint if exists sh_tm_tournaments_target_points_check;
+update public.sh_tm_tournaments set target_points = null where target_points is not null;
+alter table public.sh_tm_tournaments
+  add constraint sh_tm_tournaments_target_points_check
+  check (target_points is null);
